@@ -147,6 +147,9 @@
     var steps = stepsBeforeFirstTurn(game);
     return '<a class="box" href="#' + game.id + '" style="--tint:' + esc(game.tint) + '">' +
       '<span class="box-spine" aria-hidden="true"></span>' +
+      '<span class="box-main">' +
+      (game.cover ? '<span class="box-cover">' + SG.cover(game.cover) + '</span>' : '') +
+      '<span class="box-row">' +
       '<span class="box-body">' +
         '<span class="box-original">' + esc(game.original) + '</span>' +
         '<span class="box-title">' + esc(game.title) + '</span>' +
@@ -159,6 +162,7 @@
         (steps ? '<span class="box-steps">' + steps + ' ' + plural(steps, 'крок', 'кроки', 'кроків') + ' до першого ходу</span>' : '') +
       '</span>' +
       '<span class="box-go" aria-hidden="true">→</span>' +
+      '</span></span>' +
       '</a>';
   }
 
@@ -238,6 +242,7 @@
       '<div class="page" style="--tint:' + esc(game.tint) + '">' +
       '<header class="top"><a class="brand" href="#">' + pawn('#ffc93c') + 'Сідай і грай</a></header>' +
       '<section class="ghead">' +
+        '<div class="ghead-text">' +
         '<a class="crumb" href="#games">← Усі ігри</a>' +
         '<p class="ghead-original">' + esc(game.original) + '</p>' +
         '<h1>' + esc(game.title) + '</h1>' +
@@ -250,6 +255,8 @@
         '</p>' +
         '<div class="cta">' + cta + '</div>' +
         '<p class="cta-note">Дістаньте коробку. Ведучий проведе від розкладання компонентів до першого раунду і далі.</p>' +
+        '</div>' +
+        (game.cover ? '<div class="ghead-cover">' + SG.cover(game.cover) + '</div>' : '') +
       '</section>' +
       '<section class="panel">' +
         '<h2>Суть за хвилину</h2>' +
@@ -257,6 +264,9 @@
           return '<div><h3>' + esc(g.h) + '</h3><p>' + rich(g.t) + '</p></div>';
         }).join('') + '</div>' +
       '</section>' +
+      (game.gallery && game.gallery.length
+        ? '<section class="panel"><h2>Наочно</h2><div class="gallery">' + game.gallery.map(SG.visual).join('') + '</div></section>'
+        : '') +
       '<section class="panel" id="' + game.id + '-sheet">' +
         '<h2>Шпаргалка</h2>' +
         '<div class="sheet">' + sheetHtml(game) + '</div>' +
@@ -375,6 +385,7 @@
         '<h1 tabindex="-1">' + rich(step.title || '') + '</h1>' +
         '<div class="scard-body">' +
           paras(step.text) +
+          (step.visual ? SG.visual(step.visual) : '') +
           todo +
           recipes(game, step.recipes) +
           (step.rule ? '<div class="note note-rule"><b>Правило</b>' + paras(step.rule) + '</div>' : '') +

@@ -1,0 +1,666 @@
+/* Схеми та обкладинки. Усі малюнки зібрані кодом із простих фігур SVG:
+ * це власні схематичні зображення, а не арт із коробок.
+ *
+ * SG.visual('catan-spot')            -> <figure> зі схемою та підписом
+ * SG.visual({ id: 'gh-spawn', n: 3 }) -> схема з параметрами
+ * SG.cover('catan-cover')            -> лише <svg> для обкладинки
+ */
+(function () {
+  'use strict';
+
+  var SG = window.SG;
+  var INK = 'currentColor';
+  var CARD = '#fbf8f0';
+  var RED = '#c23a26';
+  var GREEN = '#2f7d4a';
+  var FONT = "'Golos Text', system-ui, sans-serif";
+
+  /* ---------- цеглинки ---------- */
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function f(n) { return Math.round(n * 10) / 10; }
+  function el(tag, attrs, inner) {
+    var s = '<' + tag;
+    for (var k in attrs) if (attrs[k] !== undefined && attrs[k] !== null) s += ' ' + k + '="' + attrs[k] + '"';
+    return s + (inner === undefined ? '/>' : '>' + inner + '</' + tag + '>');
+  }
+  function svg(w, h, label, body) {
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label) + '" font-family="' + FONT + '">' + body + '</svg>';
+  }
+  function txt(x, y, s, o) {
+    o = o || {};
+    return el('text', {
+      x: f(x), y: f(y), 'font-size': o.size || 12, 'text-anchor': o.anchor || 'middle',
+      'font-weight': o.bold ? 700 : 400, fill: o.fill || INK, opacity: o.opacity
+    }, esc(s));
+  }
+  function rect(x, y, w, h, o) {
+    o = o || {};
+    return el('rect', {
+      x: f(x), y: f(y), width: f(w), height: f(h), rx: o.rx, fill: o.fill || 'none',
+      'fill-opacity': o.fo, stroke: o.stroke, 'stroke-width': o.sw, 'stroke-dasharray': o.dash,
+      'stroke-opacity': o.so, opacity: o.opacity
+    });
+  }
+  function circ(cx, cy, r, o) {
+    o = o || {};
+    return el('circle', {
+      cx: f(cx), cy: f(cy), r: r, fill: o.fill || 'none', 'fill-opacity': o.fo,
+      stroke: o.stroke, 'stroke-width': o.sw, 'stroke-dasharray': o.dash, opacity: o.opacity
+    });
+  }
+  function ell(cx, cy, rx, ry, o) {
+    o = o || {};
+    return el('ellipse', { cx: f(cx), cy: f(cy), rx: rx, ry: ry, fill: o.fill || 'none', stroke: o.stroke, 'stroke-width': o.sw, opacity: o.opacity });
+  }
+  function line(x1, y1, x2, y2, o) {
+    o = o || {};
+    return el('line', {
+      x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2), stroke: o.stroke || INK,
+      'stroke-width': o.sw || 1.5, 'stroke-linecap': 'round', 'stroke-dasharray': o.dash, opacity: o.opacity
+    });
+  }
+  function poly(pts, o) {
+    o = o || {};
+    return el('polygon', {
+      points: pts.map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' '),
+      fill: o.fill || 'none', 'fill-opacity': o.fo, stroke: o.stroke, 'stroke-width': o.sw,
+      'stroke-linejoin': 'round', 'stroke-opacity': o.so, 'stroke-dasharray': o.dash, opacity: o.opacity
+    });
+  }
+  function path(d, o) {
+    o = o || {};
+    return el('path', { d: d, fill: o.fill || 'none', stroke: o.stroke, 'stroke-width': o.sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: o.opacity });
+  }
+  function hexPts(cx, cy, r) {
+    var pts = [];
+    for (var k = 0; k < 6; k++) {
+      var a = Math.PI / 180 * (60 * k - 90);
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return pts;
+  }
+  function hex(cx, cy, r, o) { return poly(hexPts(cx, cy, r), o); }
+  function arrow(x1, y1, x2, y2, o) {
+    o = o || {};
+    var color = o.stroke || INK, a = Math.atan2(y2 - y1, x2 - x1), s = o.head || 7;
+    var bx = x2 - s * Math.cos(a), by = y2 - s * Math.sin(a);
+    var px = Math.sin(a) * s * 0.55, py = -Math.cos(a) * s * 0.55;
+    return line(x1, y1, bx, by, { stroke: color, sw: o.sw || 1.8, dash: o.dash, opacity: o.opacity }) +
+      poly([[x2, y2], [bx + px, by + py], [bx - px, by - py]], { fill: color, opacity: o.opacity });
+  }
+  // фішка гравця: (x, y) це центр основи
+  function pawn(x, y, color, s) {
+    s = s || 1;
+    return el('g', { transform: 'translate(' + f(x - 12 * s) + ' ' + f(y - 27 * s) + ') scale(' + s + ')' },
+      '<circle cx="12" cy="7.5" r="5.5" fill="' + color + '" stroke="' + CARD + '" stroke-width="1.2"/>' +
+      '<path d="M3.5 26.5c0-8 3.2-12.5 8.5-12.5s8.5 4.5 8.5 12.5z" fill="' + color + '" stroke="' + CARD + '" stroke-width="1.2"/>');
+  }
+  function lead(x1, y1, x2, y2) { return line(x1, y1, x2, y2, { sw: 1, opacity: 0.55 }); }
+  function num(n, x, y) {
+    return circ(x, y, 9, { fill: CARD, stroke: INK, sw: 1.5 }) + txt(x, y + 4, n, { size: 11.5, bold: true });
+  }
+  function mark(ok, x, y) {
+    var body = ok
+      ? path('M' + f(x - 4) + ' ' + f(y) + ' l3 3.2 l5.2 -6', { stroke: '#fff', sw: 2 })
+      : line(x - 3.4, y - 3.4, x + 3.4, y + 3.4, { stroke: '#fff', sw: 2 }) + line(x - 3.4, y + 3.4, x + 3.4, y - 3.4, { stroke: '#fff', sw: 2 });
+    return circ(x, y, 9, { fill: ok ? GREEN : RED, stroke: CARD, sw: 1.5 }) + body;
+  }
+
+  // ланцюжок фаз зліва направо, за бажанням із петлею назад
+  function flow(label, items, loopText) {
+    var W = 340, n = items.length, gap = n > 3 ? 10 : 16;
+    var bw = (W - 10 - (n - 1) * gap) / n, y = 10, bh = 54, out = '';
+    var size = n > 3 ? 9.6 : 11.5;
+    items.forEach(function (it, i) {
+      var x = 5 + i * (bw + gap);
+      out += rect(x, y, bw, bh, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 });
+      out += txt(x + bw / 2, y + 24, it.t, { size: size, bold: true });
+      out += txt(x + bw / 2, y + 41, it.s, { size: 10, opacity: 0.7 });
+      if (i < n - 1) out += arrow(x + bw + 2, y + bh / 2, x + bw + gap - 1, y + bh / 2, { head: 6 });
+    });
+    var H = y + bh + 10;
+    if (loopText) {
+      var xl = 5 + (n - 1) * (bw + gap) + bw / 2, xf = 5 + bw / 2, yl = y + bh + 16;
+      out += path('M' + f(xl) + ' ' + (y + bh) + ' V' + yl + ' H' + f(xf), { stroke: INK, sw: 1.5, opacity: 0.6 });
+      out += arrow(xf, yl, xf, y + bh + 2, { head: 6, sw: 1.5, opacity: 0.6 });
+      out += txt(W / 2, yl + 15, loopText, { size: 10.5, opacity: 0.7 });
+      H = yl + 24;
+    }
+    return svg(W, H, label, out);
+  }
+
+  /* ---------- Колонізатори ---------- */
+
+  var LAND = { forest: '#2f7d4a', hills: '#b5523b', pasture: '#8fbf4d', fields: '#e0a82e', mountains: '#6d7a86', desert: '#d9c79a' };
+  var DOTS = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
+
+  function numberDisc(cx, cy, n, r, withDots) {
+    var hot = n === 6 || n === 8, out = circ(cx, cy, r, { fill: CARD, stroke: INK, sw: 1 });
+    out += txt(cx, cy + (withDots ? 2 : 4), n, { size: r > 11 ? 13 : 11, bold: true, fill: hot ? RED : INK });
+    if (withDots) {
+      var d = DOTS[n], x0 = cx - (d - 1) * 2;
+      for (var i = 0; i < d; i++) out += circ(x0 + i * 4, cy + 8, 1.2, { fill: hot ? RED : INK });
+    }
+    return out;
+  }
+  function house(x, y, color) {
+    return poly([[x - 7, y + 6], [x - 7, y - 2], [x, y - 9], [x + 7, y - 2], [x + 7, y + 6]], { fill: color, stroke: CARD, sw: 1.8 });
+  }
+  function road(x1, y1, x2, y2, color) {
+    var t = 0.18, ax = x1 + (x2 - x1) * t, ay = y1 + (y2 - y1) * t, bx = x2 - (x2 - x1) * t, by = y2 - (y2 - y1) * t;
+    return line(ax, ay, bx, by, { stroke: CARD, sw: 9 }) + line(ax, ay, bx, by, { stroke: color, sw: 5.5 });
+  }
+
+  function catanCover() {
+    var r = 30, w = 52, out = '';
+    var rows = [
+      { y: 33, x0: 82, cells: [['pasture', 11], ['forest', 9], ['mountains', 4], ['fields', 10]] },
+      { y: 78, x0: 56, cells: [['hills', 5], ['forest', 6], ['fields', 8], ['hills', 3], ['pasture', 12]] },
+      { y: 123, x0: 82, cells: [['mountains', 9], ['hills', 10], ['forest', 4], ['pasture', 5]] }
+    ];
+    rows.forEach(function (row) {
+      row.cells.forEach(function (c, i) {
+        var cx = row.x0 + i * w;
+        out += hex(cx, row.y, r - 1, { fill: LAND[c[0]], stroke: CARD, sw: 2 });
+        out += numberDisc(cx, row.y, c[1], 10, false);
+      });
+    });
+    out += road(160, 48, 186, 63, '#d8412f') + house(160, 48, '#d8412f');
+    out += road(108, 108, 134, 93, '#2463c9') + house(108, 108, '#2463c9');
+    out += house(212, 108, '#e9a400');
+    return svg(320, 156, 'Острів із шестикутників з числами, поселеннями й дорогами', out);
+  }
+
+  var SPOT = { A: [114, 72], B: [193.7, 72], C: [153.8, 141], r: 46 };
+
+  function catanSpot() {
+    var s = SPOT, out = '';
+    out += hex(s.A[0], s.A[1], s.r - 1, { fill: LAND.forest, stroke: CARD, sw: 2 });
+    out += hex(s.B[0], s.B[1], s.r - 1, { fill: LAND.hills, stroke: CARD, sw: 2 });
+    out += hex(s.C[0], s.C[1], s.r - 1, { fill: LAND.fields, stroke: CARD, sw: 2 });
+    out += numberDisc(s.A[0], s.A[1], 6, 14, true) + numberDisc(s.B[0], s.B[1], 9, 14, true) + numberDisc(s.C[0], s.C[1], 5, 14, true);
+    out += road(153.8, 95, 153.8, 49, '#d8412f') + house(153.8, 95, '#d8412f');
+    out += lead(159, 66, 252, 52) + txt(256, 50, 'дорога', { anchor: 'start', bold: true }) + txt(256, 64, 'на ребрі', { anchor: 'start', size: 10.5, opacity: 0.7 });
+    out += lead(163, 97, 252, 110) + txt(256, 108, 'поселення', { anchor: 'start', bold: true }) + txt(256, 122, 'на перехресті', { anchor: 'start', size: 10.5, opacity: 0.7 });
+    return {
+      svg: svg(340, 192, 'Поселення на стику трьох гексів і дорога на ребрі між ними', out),
+      caption: 'Поселення стоїть там, де сходяться гекси, і бере ресурси з кожного з них. Дорога лежить на ребрі.'
+    };
+  }
+
+  function catanDistance() {
+    var s = SPOT, out = '', soft = { fill: INK, fo: 0.07, stroke: INK, so: 0.35, sw: 1.2 };
+    out += hex(s.A[0], s.A[1], s.r - 1, soft) + hex(s.B[0], s.B[1], s.r - 1, soft) + hex(s.C[0], s.C[1], s.r - 1, soft);
+    out += house(153.8, 95, '#d8412f');
+    [[153.8, 49], [114, 118], [193.7, 118]].forEach(function (p) { out += mark(false, p[0], p[1]); });
+    [[114, 26], [193.7, 26], [74.2, 95], [233.5, 95], [114, 164], [193.7, 164]].forEach(function (p) { out += mark(true, p[0], p[1]); });
+    out += mark(false, 262, 60) + txt(276, 64, 'не можна', { anchor: 'start' });
+    out += mark(true, 262, 88) + txt(276, 92, 'можна', { anchor: 'start' });
+    return {
+      svg: svg(340, 192, 'Правило відстані: сусідні перехрестя заборонені, через одне дозволені', out),
+      caption: 'Поруч із чужим чи своїм поселенням ставити не можна. Найближче дозволене перехрестя за два ребра.'
+    };
+  }
+
+  function catanDots() {
+    var ways = [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1], out = '', base = 112, unit = 13;
+    out += line(12, base, 328, base, { sw: 1, opacity: 0.4 });
+    ways.forEach(function (wv, i) {
+      var n = i + 2, x = 18 + i * 28, h = wv * unit, hot = n === 6 || n === 8;
+      if (n === 7) out += rect(x, base - h, 22, h, { rx: 3, stroke: INK, sw: 1.2, dash: '3 3', so: 0.6 });
+      else out += rect(x, base - h, 22, h, { rx: 3, fill: hot ? RED : INK, fo: hot ? 1 : 0.55 });
+      out += txt(x + 11, base + 16, n, { size: 12, bold: true, fill: hot ? RED : INK, opacity: n === 7 ? 0.6 : 1 });
+      out += txt(x + 11, base - h - 5, wv, { size: 10, opacity: 0.65 });
+    });
+    out += txt(187, 14, '7: розбійник', { size: 10.5, opacity: 0.7 });
+    return {
+      svg: svg(340, 136, 'Скільки комбінацій двох кубиків дає кожну суму від 2 до 12', out),
+      caption: 'Скільки з 36 комбінацій двох кубиків дає кожне число. 6 і 8 приносять ресурси найчастіше.'
+    };
+  }
+
+  /* ---------- Крила ---------- */
+
+  var HAB = { forest: '#4f8a4c', grass: '#d2b04c', wet: '#4f8fb8' };
+  function egg(x, y) { return ell(x, y, 3.6, 4.8, { fill: '#cfe6ee', stroke: INK, sw: 0.8 }); }
+  function birdCard(x, y, w, h, color) {
+    return rect(x, y, w, h, { rx: 4, fill: CARD, stroke: INK, sw: 1 }) +
+      ell(x + w / 2, y + h * 0.55, w * 0.26, h * 0.2, { fill: color }) +
+      circ(x + w / 2 + w * 0.2, y + h * 0.36, h * 0.12, { fill: color });
+  }
+
+  function wingCover() {
+    var out = '', rows = [['forest', 3], ['grass', 2], ['wet', 4]];
+    rows.forEach(function (row, ri) {
+      var y = 10 + ri * 46;
+      out += rect(12, y, 296, 40, { rx: 9, fill: HAB[row[0]], fo: 0.85 });
+      for (var i = 0; i < 5; i++) {
+        var x = 22 + i * 57;
+        if (i < row[1]) {
+          out += birdCard(x, y + 5, 48, 30, ['#7a5a3a', '#b03060', '#3c3f46', '#c0563f'][(i + ri) % 4]);
+          if ((i + ri) % 2 === 0) out += egg(x + 8, y + 12) + egg(x + 16, y + 12);
+        } else {
+          out += rect(x, y + 5, 48, 30, { rx: 4, stroke: CARD, sw: 1.2, dash: '4 3', so: 0.8 });
+        }
+      }
+    });
+    return svg(320, 150, 'Планшет із трьома рядами середовищ і птахами в них', out);
+  }
+
+  function wingMat() {
+    var out = '', costs = ['без яєць', '1 яйце', '1 яйце', '2 яйця', '2 яйця'];
+    var rows = [['forest', 'Ліс', 'їжа'], ['grass', 'Луки', 'яйця'], ['wet', 'Водойми', 'карти']];
+    out += txt(8, 26, 'ціна колонки', { anchor: 'start', size: 10, opacity: 0.7 });
+    costs.forEach(function (c, i) { out += txt(109 + i * 50, 26, c, { size: 10, bold: i > 0 }); });
+    rows.forEach(function (row, ri) {
+      var y = 36 + ri * 54;
+      out += rect(6, y, 328, 48, { rx: 8, fill: HAB[row[0]], fo: 0.2 });
+      out += rect(6, y, 6, 48, { rx: 3, fill: HAB[row[0]] });
+      out += txt(20, y + 22, row[1], { anchor: 'start', bold: true }) + txt(20, y + 37, row[2], { anchor: 'start', size: 10.5, opacity: 0.7 });
+      for (var i = 0; i < 5; i++) out += rect(87 + i * 50, y + 5, 44, 38, { rx: 4, stroke: INK, sw: 1, dash: '4 3', so: 0.45 });
+    });
+    // ліс: два птахи, кубик дії на першій вільній клітинці, стрілка активації ліворуч
+    out += birdCard(87, 41, 44, 38, '#7a5a3a') + birdCard(137, 41, 44, 38, '#c0563f');
+    out += rect(201, 46, 16, 16, { rx: 3, fill: '#2463c9', stroke: CARD, sw: 1.5 });
+    out += arrow(196, 73, 92, 73, { stroke: '#2463c9', sw: 2.2 });
+    // луки: один птах із яйцями
+    out += birdCard(87, 95, 44, 38, '#b03060') + egg(96, 104) + egg(105, 104);
+    return {
+      svg: svg(340, 200, 'Планшет гравця: три ряди, п’ять колонок, ціна колонок у яйцях', out),
+      caption: 'Птах іде в крайню ліву вільну клітинку свого ряду. Кубик дії стає на першу вільну клітинку й рухається ліворуч, активуючи птахів.'
+    };
+  }
+
+  function wingCard() {
+    var out = rect(110, 8, 130, 184, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 });
+    out += circ(126, 26, 6, { fill: HAB.forest }) + circ(141, 26, 6, { fill: HAB.grass }) + circ(156, 26, 6, { fill: HAB.wet });
+    out += circ(126, 46, 4.5, { fill: '#c0563f' }) + circ(138, 46, 4.5, { fill: '#c9a227' });
+    out += rect(172, 20, 56, 5, { rx: 2, fill: INK, fo: 0.3 }) + rect(172, 30, 38, 4, { rx: 2, fill: INK, fo: 0.18 });
+    out += rect(150, 56, 80, 68, { rx: 6, fill: INK, fo: 0.07 });
+    out += ell(188, 96, 20, 13, { fill: INK, opacity: 0.3 }) + circ(204, 82, 8, { fill: INK, opacity: 0.3 }) + poly([[211, 80], [220, 83], [211, 86]], { fill: INK, opacity: 0.3 });
+    out += circ(128, 74, 10, { fill: CARD, stroke: INK, sw: 1.2 }) + txt(128, 78.5, '5', { size: 12.5, bold: true });
+    out += path('M119 99 a9 9 0 0 0 18 0 z', { fill: INK, opacity: 0.45 }) + egg(121, 117) + egg(130, 117) + egg(139, 117);
+    out += rect(113, 138, 124, 51, { rx: 7, fill: '#a8743f', fo: 0.3 });
+    out += txt(175, 153, 'КОЛИ АКТИВОВАНО', { size: 8.5, bold: true });
+    out += rect(124, 161, 102, 4, { rx: 2, fill: INK, fo: 0.25 }) + rect(124, 171, 80, 4, { rx: 2, fill: INK, fo: 0.25 });
+    out += lead(101, 26, 118, 26) + txt(98, 30, 'середовище', { anchor: 'end', size: 11 });
+    out += lead(101, 48, 120, 47) + txt(98, 52, 'їжа', { anchor: 'end', size: 11 });
+    out += lead(101, 74, 117, 74) + txt(98, 78, 'очки', { anchor: 'end', size: 11 });
+    out += lead(101, 108, 117, 108) + txt(98, 112, 'гніздо, яйця', { anchor: 'end', size: 11 });
+    out += lead(238, 164, 249, 164) + txt(252, 168, 'властивість', { anchor: 'start', size: 11 });
+    return {
+      svg: svg(340, 200, 'Схема карти птаха з підписами частин', out),
+      caption: 'Де що шукати на карті птаха.'
+    };
+  }
+
+  function wingRounds() {
+    var out = '';
+    for (var r = 0; r < 4; r++) {
+      var x0 = 16 + r * 82, have = 8 - r;
+      out += txt(x0 + 32, 16, 'Раунд ' + (r + 1), { size: 11.5, bold: true });
+      for (var i = 0; i < 8; i++) {
+        var x = x0 + (i % 4) * 17, y = 26 + Math.floor(i / 4) * 17;
+        out += i < have
+          ? rect(x, y, 13, 13, { rx: 3, fill: '#2463c9' })
+          : rect(x, y, 13, 13, { rx: 3, stroke: INK, sw: 1, dash: '2 2', so: 0.5 });
+      }
+      out += txt(x0 + 32, 78, have + ' ходів', { size: 11, opacity: 0.75 });
+    }
+    return {
+      svg: svg(340, 88, 'Кубики дій по раундах: 8, 7, 6 і 5', out),
+      caption: 'Після кожного раунду один кубик лишається на планшеті цілей, тому ходів стає менше.'
+    };
+  }
+
+  /* ---------- Тераформування Марса ---------- */
+
+  var MARS = { temp: '#e2572b', oxy: '#4c9a3f', sea: '#3f7fbf', city: '#8a8f98', soil: '#c8553a' };
+
+  function marsCover() {
+    var out = circ(160, 232, 205, { fill: MARS.soil });
+    out += circ(70, 118, 16, { fill: '#000', opacity: 0.1 }) + circ(262, 96, 11, { fill: '#000', opacity: 0.1 }) + circ(236, 134, 7, { fill: '#000', opacity: 0.1 });
+    var r = 19, w = 33;
+    [[110, 76, MARS.sea], [143, 76, MARS.oxy], [176, 76, MARS.city], [126.5, 104.5, MARS.sea], [159.5, 104.5, MARS.oxy]].forEach(function (h) {
+      out += hex(h[0], h[1], r - 1, { fill: h[2], stroke: CARD, sw: 1.8 });
+    });
+    out += hex(192.5, 104.5, r - 1, { stroke: CARD, sw: 1.5, dash: '4 3' }) + hex(209, 76, r - 1, { stroke: CARD, sw: 1.5, dash: '4 3' });
+    out += rect(170, 70, 5, 12, { fill: CARD }) + rect(177, 66, 5, 16, { fill: CARD });
+    out += circ(143, 76, 5, { fill: CARD, opacity: 0.85 }) + circ(159.5, 104.5, 5, { fill: CARD, opacity: 0.85 });
+    void w;
+    return svg(320, 150, 'Поверхня Марса з плитками океану, озеленення та міста', out);
+  }
+
+  function marsParams() {
+    var out = '', x0 = 116, x1 = 326;
+    function track(y, name, color, steps, from, to) {
+      out += txt(8, y + 4, name, { anchor: 'start', bold: true });
+      out += rect(x0, y - 5, x1 - x0, 10, { rx: 5, fill: color, fo: 0.25 });
+      for (var i = 1; i < steps; i++) {
+        var x = x0 + (x1 - x0) * i / steps;
+        out += line(x, y - 4, x, y + 4, { stroke: color, sw: 1, opacity: 0.7 });
+      }
+      out += circ(x1, y, 7, { fill: color, stroke: CARD, sw: 1.5 });
+      out += circ(x0, y, 7, { fill: CARD, stroke: INK, sw: 2 });
+      out += txt(x0 - 6, y + 23, from, { anchor: 'start', size: 10.5 }) + txt(x1 + 6, y + 23, to, { anchor: 'end', size: 10.5, bold: true });
+      out += txt((x0 + x1) / 2, y + 23, steps + ' кроків', { size: 10.5, opacity: 0.65 });
+    }
+    track(22, 'Температура', MARS.temp, 19, '−30 °C', '+8 °C');
+    track(68, 'Кисень', MARS.oxy, 14, '0 %', '14 %');
+    out += txt(8, 118, 'Океани', { anchor: 'start', bold: true });
+    for (var i = 0; i < 9; i++) out += hex(x0 + 6 + i * 25.5, 114, 10, { fill: MARS.sea, fo: 0.2, stroke: MARS.sea, sw: 1.5 });
+    out += txt((x0 + x1) / 2, 142, '9 плиток', { size: 10.5, opacity: 0.65 });
+    return {
+      svg: svg(340, 150, 'Три показники тераформування: температура, кисень, океани', out),
+      caption: 'Три показники треба довести до краю. Кожен крок будь-якого з них дає тому, хто його зробив, +1 до рейтингу тераформування.'
+    };
+  }
+
+  function marsCard() {
+    var out = rect(105, 22, 130, 176, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 });
+    out += rect(113, 30, 26, 26, { rx: 5, fill: '#e3b100', stroke: INK, sw: 1.2 }) + txt(126, 48, '12', { size: 13, bold: true });
+    out += rect(143, 34, 44, 18, { rx: 4, fill: MARS.temp, fo: 0.3 }) + txt(165, 47, 'O₂ 5 %', { size: 9.5, bold: true });
+    out += circ(202, 43, 9, { fill: '#8a6a4b' }) + circ(222, 43, 9, { fill: MARS.oxy });
+    out += rect(113, 62, 114, 14, { rx: 3, fill: MARS.oxy, fo: 0.55 });
+    out += rect(113, 80, 114, 48, { rx: 4, fill: INK, fo: 0.07 });
+    out += rect(113, 132, 114, 58, { rx: 4, stroke: INK, sw: 1, so: 0.4 });
+    out += rect(121, 140, 32, 22, { rx: 3, fill: '#8a6a4b', fo: 0.4 }) + rect(160, 144, 44, 4, { rx: 2, fill: INK, fo: 0.25 }) + rect(160, 154, 30, 4, { rx: 2, fill: INK, fo: 0.25 });
+    out += circ(213, 176, 11, { fill: CARD, stroke: INK, sw: 1.5 }) + txt(213, 180.5, '1', { size: 12.5, bold: true });
+    out += lead(165, 17, 165, 33) + txt(165, 12, 'вимога', { size: 11 });
+    out += lead(101, 43, 112, 43) + txt(98, 47, 'ціна', { anchor: 'end', size: 11 });
+    out += lead(232, 43, 246, 43) + txt(249, 47, 'мітки', { anchor: 'start', size: 11 });
+    out += lead(101, 152, 112, 152) + txt(98, 156, 'ефект', { anchor: 'end', size: 11 });
+    out += lead(225, 176, 246, 176) + txt(249, 180, 'очки', { anchor: 'start', size: 11 });
+    return {
+      svg: svg(340, 206, 'Схема карти проєкту з підписами частин', out),
+      caption: 'Де що шукати на карті проєкту.'
+    };
+  }
+
+  function marsGen() {
+    return {
+      svg: flow('Фази покоління: черга, дослідження, дії, виробництво', [
+        { t: 'Черга', s: 'жетон далі' }, { t: 'Дослідження', s: '4 карти' },
+        { t: 'Дії', s: '1–2 або пас' }, { t: 'Виробництво', s: 'ресурси' }
+      ], 'наступне покоління'),
+      caption: 'Так іде кожне покоління. У першому поколінні черги й дослідження немає: починаєте одразу з дій.'
+    };
+  }
+
+  /* ---------- Похмура Гавань ---------- */
+
+  function standee(cx, cy, elite) {
+    return ell(cx, cy + 9, 11, 5, { fill: elite ? '#e9a400' : '#fff', stroke: INK, sw: 1 }) +
+      rect(cx - 7, cy - 16, 14, 25, { rx: 6, fill: '#5a4a42' }) +
+      circ(cx - 3, cy - 8, 1.5, { fill: CARD }) + circ(cx + 3, cy - 8, 1.5, { fill: CARD });
+  }
+
+  function ghCover() {
+    var out = '', r = 22, w = 38.1, soft = { fill: INK, fo: 0.08, stroke: INK, so: 0.3, sw: 1 };
+    function c(row, i) { return [(row === 1 ? 61 : 42) + i * w, 44 + row * 33]; }
+    for (var row = 0; row < 3; row++) for (var i = 0; i < 7; i++) { var p = c(row, i); out += hex(p[0], p[1], r - 1, soft); }
+    var door = c(1, 6);
+    out += hex(door[0], door[1], r - 1, { fill: '#8a5a3c', fo: 0.75, stroke: INK, so: 0.4, sw: 1 });
+    var coin = c(2, 2);
+    out += circ(coin[0], coin[1], 6, { fill: '#e9a400', stroke: INK, sw: 1 });
+    var h1 = c(1, 1), h2 = c(2, 0);
+    out += pawn(h1[0], h1[1] + 12, '#2463c9') + pawn(h2[0], h2[1] + 12, '#d8412f');
+    var m1 = c(0, 4), m2 = c(1, 4), m3 = c(2, 5);
+    out += standee(m1[0], m1[1], false) + standee(m2[0], m2[1], true) + standee(m3[0], m3[1], false);
+    return svg(320, 150, 'Кімната з шестикутних клітинок: герої, монстри на білих і жовтих підставках, двері', out);
+  }
+
+  function ghCard() {
+    var out = rect(110, 10, 120, 194, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 });
+    out += rect(134, 18, 72, 5, { rx: 2, fill: INK, fo: 0.3 });
+    out += rect(118, 30, 104, 64, { rx: 6, fill: '#8a5a3c', fo: 0.22 }) + txt(170, 58, 'Атака 3', { size: 13, bold: true });
+    out += rect(124, 72, 12, 16, { rx: 2, fill: CARD, stroke: INK, sw: 1.2 }) + line(127, 77, 133, 83, { sw: 1.4 }) + line(127, 83, 133, 77, { sw: 1.4 });
+    out += poly([[206, 72], [208.6, 78.4], [215.5, 78.9], [210.2, 83.4], [211.9, 90.1], [206, 86.4], [200.1, 90.1], [201.8, 83.4], [196.5, 78.9], [203.4, 78.4]], { fill: '#e9a400', stroke: INK, sw: 1 });
+    out += rect(118, 120, 104, 76, { rx: 6, fill: '#8a5a3c', fo: 0.1 }) + txt(170, 163, 'Рух 4', { size: 13, bold: true });
+    out += circ(170, 107, 15, { fill: CARD, stroke: INK, sw: 2 }) + txt(170, 112, '27', { size: 14, bold: true });
+    out += lead(101, 52, 117, 52) + txt(98, 56, 'верхня дія', { anchor: 'end', size: 11 });
+    out += lead(101, 80, 123, 80) + txt(98, 84, 'втрата', { anchor: 'end', size: 11 });
+    out += lead(101, 158, 117, 158) + txt(98, 162, 'нижня дія', { anchor: 'end', size: 11 });
+    out += lead(217, 81, 240, 81) + txt(243, 85, 'досвід', { anchor: 'start', size: 11 });
+    out += lead(186, 107, 240, 107) + txt(243, 111, 'ініціатива', { anchor: 'start', size: 11 });
+    return {
+      svg: svg(340, 214, 'Схема карти здібностей: верхня дія, ініціатива, нижня дія', out),
+      caption: 'Де що шукати на карті здібностей.'
+    };
+  }
+
+  function ghTwo() {
+    var out = '';
+    function card(x, initiative, top) {
+      out += rect(x, 30, 100, 128, { rx: 9, fill: '#fff', stroke: INK, sw: 1.5 });
+      out += rect(x + 8, 38, 84, 44, { rx: 5, fill: top ? '#e9a400' : INK, fo: top ? 0.6 : 0.06 });
+      out += rect(x + 8, 106, 84, 44, { rx: 5, fill: top ? INK : '#e9a400', fo: top ? 0.06 : 0.6 });
+      out += txt(x + 50, top ? 65 : 133, top ? 'граю верх' : 'граю низ', { size: 12, bold: true });
+      out += circ(x + 50, 94, 13, { fill: CARD, stroke: INK, sw: top ? 2.5 : 1.2 }) + txt(x + 50, 98.5, initiative, { size: 13, bold: true });
+    }
+    card(58, '15', true);
+    card(182, '62', false);
+    out += txt(108, 20, 'провідна карта', { size: 11.5, bold: true });
+    out += txt(232, 20, 'друга карта', { size: 11.5, opacity: 0.7 });
+    out += txt(170, 176, 'ходиш з ініціативою 15', { size: 11, opacity: 0.75 });
+    return {
+      svg: svg(340, 184, 'Дві карти: з провідної грається верхня дія, з другої нижня', out),
+      caption: 'З однієї карти граєш верхню дію, з другої нижню. Число провідної карти стає твоєю ініціативою.'
+    };
+  }
+
+  function ghSpawn(spec) {
+    var n = spec && spec.n, out = '';
+    out += rect(30, 14, 48, 48, { fill: '#1f2a2e' }) + rect(78, 14, 48, 48, { fill: '#fff' }) + rect(30, 62, 96, 48, { fill: '#e9a400' });
+    out += rect(30, 14, 96, 96, { stroke: INK, sw: 2 }) + line(78, 14, 78, 62, { sw: 2 }) + line(30, 62, 126, 62, { sw: 2 });
+    out += txt(54, 44, '2', { size: 17, bold: true, fill: CARD }) + txt(102, 44, '3', { size: 17, bold: true }) + txt(78, 92, '4', { size: 17, bold: true });
+    if (n === 2) out += rect(27, 11, 54, 54, { rx: 4, stroke: RED, sw: 4 });
+    if (n === 3) out += rect(75, 11, 54, 54, { rx: 4, stroke: RED, sw: 4 });
+    if (n === 4) out += rect(27, 59, 102, 54, { rx: 4, stroke: RED, sw: 4 });
+    out += txt(78, 128, 'цифра це кількість героїв', { size: 10.5, opacity: 0.7 });
+    [['#1f2a2e', 'чорна: не ставити'], ['#fff', 'біла: звичайний'], ['#e9a400', 'жовта: елітний']].forEach(function (row, i) {
+      var y = 30 + i * 30;
+      out += rect(152, y, 16, 16, { rx: 3, fill: row[0], stroke: INK, sw: 1.2 }) + txt(176, y + 12.5, row[1], { anchor: 'start', size: 12 });
+    });
+    var part = { 2: 'верхня ліва', 3: 'верхня права', 4: 'нижня' }[n];
+    return {
+      svg: svg(340, 136, 'Значок монстра на схемі сценарію, поділений на три частини', out),
+      caption: 'Приклад значка: удвох цього монстра немає, утрьох він звичайний, учотирьох елітний.' + (part ? ' Ваша частина ' + part + ', вона обведена.' : '')
+    };
+  }
+
+  /* ---------- Замок Рейвенлофт ---------- */
+
+  var STONE = '#4a4458';
+  function tile(x, y, size, o) {
+    o = o || {};
+    var out = rect(x, y, size, size, { rx: 3, fill: STONE, opacity: o.opacity }), c = size / 4;
+    for (var i = 1; i < 4; i++) {
+      out += line(x + i * c, y + 2, x + i * c, y + size - 2, { stroke: CARD, sw: 0.8, opacity: 0.25 });
+      out += line(x + 2, y + i * c, x + size - 2, y + i * c, { stroke: CARD, sw: 0.8, opacity: 0.25 });
+    }
+    return out;
+  }
+  function bones(x, y) {
+    return ell(x - 5, y + 3, 6, 3, { fill: CARD }) + ell(x + 5, y + 4, 6, 3, { fill: CARD }) + circ(x, y - 2, 4.5, { fill: CARD });
+  }
+  function monster(x, y, r) {
+    return circ(x, y, r, { fill: RED, stroke: CARD, sw: 1.5 }) + circ(x - r * 0.35, y - 1, 1.5, { fill: CARD }) + circ(x + r * 0.35, y - 1, 1.5, { fill: CARD });
+  }
+
+  function rlCover() {
+    var out = tile(40, 12, 60) + tile(100, 12, 60) + tile(100, 72, 60) + tile(160, 72, 60) + tile(220, 72, 60);
+    out += rect(220, 12, 60, 60, { rx: 3, stroke: STONE, sw: 1.5, dash: '5 4' }) + txt(250, 47, '?', { size: 20, bold: true, opacity: 0.5 });
+    out += pawn(62, 50, '#2463c9') + pawn(122, 50, '#e9a400') + pawn(137, 110, '#7a3fb8');
+    out += bones(197, 109) + monster(197, 102, 9);
+    out += poly([[166, 102], [176, 96], [176, 108]], { fill: CARD });
+    out += poly([[226, 102], [236, 96], [236, 108]], { fill: '#111', stroke: CARD, sw: 1 });
+    out += monster(257, 117, 8);
+    return svg(320, 144, 'Підземелля з квадратних плиток: герої, монстри, невідкрита плитка', out);
+  }
+
+  function rlTurn() {
+    return {
+      svg: flow('Три фази ходу: герой, дослідження, лиходії', [
+        { t: 'Герой', s: 'рух і атака' }, { t: 'Дослідження', s: 'нова плитка' }, { t: 'Лиходії', s: 'подія, монстри' }
+      ], 'хід наступного гравця'),
+      caption: 'Кожен гравець проходить усі три фази, і лише тоді хід переходить далі.'
+    };
+  }
+
+  function rlTile() {
+    var out = '', s = 104, c = 26;
+    out += txt(82, 22, 'плитка, де стоїш', { size: 11, opacity: 0.75 }) + txt(186, 22, 'нова плитка', { size: 11, bold: true });
+    out += tile(30, 30, s) + tile(134, 30, s);
+    out += rect(134, 30, s, s, { rx: 3, stroke: '#e9a400', sw: 2.5 });
+    out += pawn(30 + 3.5 * c, 30 + 1.5 * c + 11, '#2463c9');
+    out += poly([[140, 30 + 2 * c], [156, 30 + 2 * c - 9], [156, 30 + 2 * c + 9]], { fill: CARD });
+    out += bones(134 + 2.5 * c, 30 + 2.5 * c + 4) + monster(134 + 2.5 * c, 30 + 2.5 * c - 3, 9);
+    out += num(1, 166, 30 + 2 * c - 20) + num(2, 134 + 3.5 * c, 30 + 2.5 * c - 18);
+    out += poly([[30, 160], [44, 152], [44, 168]], { fill: '#fff', stroke: INK, sw: 1.2 }) + txt(52, 164, 'білий: без події', { anchor: 'start', size: 11.5 });
+    out += poly([[176, 160], [190, 152], [190, 168]], { fill: '#111', stroke: INK, sw: 1.2 }) + txt(198, 164, 'чорний: тягни подію', { anchor: 'start', size: 11.5 });
+    return {
+      svg: svg(340, 178, 'Нова плитка прикладена до краю: трикутник дивиться на стару плитку, монстр на купі кісток', out),
+      caption: '1. Трикутник нової плитки дивиться на плитку, з якої прийшов герой. 2. Монстр стає на купу кісток.'
+    };
+  }
+
+  function rlRange() {
+    var out = '', s = 52, x0 = 92, y0 = 8;
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+      var diag = r !== 1 && c !== 1, x = x0 + c * s, y = y0 + r * s;
+      out += tile(x + 1, y + 1, s - 2, { opacity: diag ? 0.3 : 1 });
+      if (r === 1 && c === 1) out += monster(x + s / 2, y + s / 2, 11);
+      else out += mark(!diag, x + s / 2, y + s / 2);
+    }
+    return {
+      svg: svg(340, 172, 'Дев’ять плиток: від центральної рахуються лише чотири сусідні по прямій', out),
+      caption: '«У межах 1 плитки» це плитки зверху, знизу, ліворуч і праворуч. По діагоналі плитки сусідніми не вважаються.'
+    };
+  }
+
+  /* ---------- S.T.A.L.K.E.R. ---------- */
+
+  var ZONE = '#5d6248';
+  function enemy(cx, cy, dir) {
+    var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+    return circ(cx, cy, 10, { fill: '#5a4a42', stroke: CARD, sw: 1.5 }) +
+      poly([[cx + d[0] * 15, cy + d[1] * 15], [cx + d[0] * 8 - d[1] * 5, cy + d[1] * 8 - d[0] * 5], [cx + d[0] * 8 + d[1] * 5, cy + d[1] * 8 + d[0] * 5]], { fill: '#5a4a42', stroke: CARD, sw: 1 });
+  }
+  function grid(x0, y0, cols, rows, c) {
+    var out = '';
+    for (var r = 0; r < rows; r++) for (var i = 0; i < cols; i++) {
+      out += rect(x0 + i * c + 1, y0 + r * c + 1, c - 2, c - 2, { rx: 3, fill: ZONE, fo: 0.16, stroke: ZONE, sw: 1, so: 0.45 });
+    }
+    return out;
+  }
+
+  function stCover() {
+    var c = 30, x0 = 10, y0 = 15, out = grid(x0, y0, 10, 4, c);
+    function cell(i, r) { return [x0 + i * c + c / 2, y0 + r * c + c / 2]; }
+    [[7, 0], [8, 0], [7, 1], [8, 1], [9, 0]].forEach(function (p) { out += rect(x0 + p[0] * c + 1, y0 + p[1] * c + 1, c - 2, c - 2, { rx: 3, fill: '#c2cf2f', fo: 0.55 }); });
+    [2, 3, 4, 5].forEach(function (i) { out += rect(x0 + i * c + 1, y0 + 2 * c + 1, c - 2, c - 2, { rx: 3, fill: RED, fo: 0.28 }); });
+    var e = cell(6, 2), a = cell(4, 0), s = cell(1, 3), at = cell(3, 3);
+    out += enemy(e[0], e[1], 'left');
+    out += circ(a[0], a[1], 11, { stroke: '#7a3fb8', sw: 1.5 }) + circ(a[0], a[1], 6.5, { stroke: '#7a3fb8', sw: 1.5 }) + circ(a[0], a[1], 2.2, { fill: '#7a3fb8' });
+    out += line(x0 + 5 * c, y0 + 3 * c, x0 + 8 * c, y0 + 3 * c, { sw: 4 });
+    out += circ(at[0], at[1], 8, { fill: '#e9c200', stroke: INK, sw: 1.2 });
+    out += pawn(s[0], s[1] + 12, '#2463c9');
+    return svg(320, 150, 'Карта з клітинок: сталкер, ворог з лінією огляду, аномалія, радіація', out);
+  }
+
+  function stLos() {
+    var c = 36, x0 = 20, y0 = 10, out = grid(x0, y0, 5, 5, c);
+    function cell(i, r) { return [x0 + i * c + c / 2, y0 + r * c + c / 2]; }
+    [[0, 2], [1, 2], [3, 2], [4, 2], [2, 0], [2, 1], [2, 3]].forEach(function (p) {
+      out += rect(x0 + p[0] * c + 1, y0 + p[1] * c + 1, c - 2, c - 2, { rx: 3, fill: RED, fo: 0.3 });
+    });
+    out += line(x0 + 2 * c, y0 + 4 * c, x0 + 3 * c, y0 + 4 * c, { sw: 5 });
+    var e = cell(2, 2), seen = cell(4, 2), diag = cell(3, 1), wall = cell(2, 4);
+    out += enemy(e[0], e[1], 'up');
+    out += circ(seen[0], seen[1], 15, { stroke: RED, sw: 2.5 }) + pawn(seen[0], seen[1] + 12, '#2463c9', 0.9);
+    out += circ(diag[0], diag[1], 15, { stroke: GREEN, sw: 2.5 }) + pawn(diag[0], diag[1] + 12, '#e9a400', 0.9);
+    out += circ(wall[0], wall[1], 15, { stroke: GREEN, sw: 2.5 }) + pawn(wall[0], wall[1] + 12, '#7a3fb8', 0.9);
+    out += rect(222, 36, 16, 16, { rx: 3, fill: RED, fo: 0.3, stroke: RED, sw: 1 }) + txt(246, 49, 'ворог бачить', { anchor: 'start', size: 11.5 });
+    out += circ(230, 78, 8, { stroke: RED, sw: 2.5 }) + txt(246, 82, 'помічений', { anchor: 'start', size: 11.5 });
+    out += circ(230, 110, 8, { stroke: GREEN, sw: 2.5 }) + txt(246, 114, 'у безпеці', { anchor: 'start', size: 11.5 });
+    out += line(222, 142, 238, 142, { sw: 5 }) + txt(246, 146, 'стіна', { anchor: 'start', size: 11.5 });
+    return {
+      svg: svg(340, 200, 'Ворог бачить лише по прямій: сталкер на діагоналі й сталкер за стіною в безпеці', out),
+      caption: 'Лінія видимості йде лише по прямій. На діагоналі та за стіною тебе не бачать. Як далеко бачить ворог, показує сітка огляду на його картці.'
+    };
+  }
+
+  function stAttention() {
+    var out = '', y = 62;
+    out += circ(56, y, 18, { stroke: INK, sw: 1.5, dash: '4 3' }) + circ(170, y, 18, { fill: '#e9c200', stroke: INK, sw: 1.5 }) + circ(284, y, 18, { fill: RED, stroke: INK, sw: 1.5 });
+    out += txt(56, y + 40, 'жетон на ПДА', { size: 11.5, bold: true }) + txt(170, y + 40, 'низька', { size: 11.5, bold: true }) + txt(284, y + 40, 'висока', { size: 11.5, bold: true });
+    out += arrow(80, y - 7, 146, y - 7) + arrow(194, y - 7, 260, y - 7);
+    out += txt(113, y - 16, 'рух', { size: 10.5 }) + txt(227, y - 16, 'тебе бачать', { size: 10.5 });
+    out += arrow(260, y + 8, 194, y + 8, { opacity: 0.6, dash: '4 3' }) + arrow(146, y + 8, 80, y + 8, { opacity: 0.6, dash: '4 3' });
+    out += txt(170, 20, 'гучний постріл одразу дає високу', { size: 10.5, opacity: 0.7 });
+    out += txt(170, y + 60, 'пунктир: кінець раунду, якщо тебе ніхто не бачить', { size: 10.5, opacity: 0.7 });
+    return {
+      svg: svg(340, 130, 'Жетон уваги: на ПДА, низька, висока, і як він переходить між станами', out),
+      caption: 'Увага росте від твоїх дій і падає лише на один крок за раунд. Вороги йдуть туди, де лежить жетон.'
+    };
+  }
+
+  function stRound() {
+    return {
+      svg: flow('Фази раунду: подія, гравці, вороги й Зона', [
+        { t: 'Подія', s: '1 карта з колоди' }, { t: 'Гравці', s: 'по 2 ходи' }, { t: 'Вороги й Зона', s: 'активація' }
+      ], 'наступний раунд'),
+      caption: 'Щораунду з колоди подій іде одна карта. Коли колода скінчиться, час вийшов.'
+    };
+  }
+
+  function stRad() {
+    var out = '', segs = [['0–3', 0, '#cfd8c0'], ['4–7', 1, '#e9d58a'], ['8–11', 2, '#e9b45a'], ['12–15', 3, '#e2823b'], ['16', 4, '#c23a26']];
+    segs.forEach(function (s, i) {
+      var w = i < 4 ? 64 : 56, x = 14 + i * 66;
+      out += rect(x, 28, w, 22, { rx: 5, fill: s[2] });
+      out += txt(x + w / 2, 20, s[0], { size: 11.5, bold: true });
+      if (!s[1]) out += txt(x + w / 2, 72, 'без кидка', { size: 10.5, opacity: 0.7 });
+      for (var k = 0; k < s[1]; k++) out += rect(x + w / 2 - (s[1] * 13 - 3) / 2 + k * 13, 60, 10, 10, { rx: 2, fill: INK, fo: 0.75 });
+    });
+    out += txt(170, 94, 'вгорі доза, під нею кубики опромінення', { size: 10.5, opacity: 0.7 });
+    return {
+      svg: svg(340, 100, 'Доза радіації та кількість кубиків опромінення', out),
+      caption: 'Що вища доза, то більше кубиків кидаєш наприкінці раунду. Кожен успіх забирає 1 здоров’я.'
+    };
+  }
+
+  /* ---------- реєстр ---------- */
+
+  var COVERS = {
+    'catan-cover': catanCover, 'wing-cover': wingCover, 'mars-cover': marsCover,
+    'gh-cover': ghCover, 'rl-cover': rlCover, 'st-cover': stCover
+  };
+  var VISUALS = {
+    'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
+    'wing-mat': wingMat, 'wing-card': wingCard, 'wing-rounds': wingRounds,
+    'mars-params': marsParams, 'mars-card': marsCard, 'mars-gen': marsGen,
+    'gh-card': ghCard, 'gh-two': ghTwo, 'gh-spawn': ghSpawn,
+    'rl-turn': rlTurn, 'rl-tile': rlTile, 'rl-range': rlRange,
+    'st-los': stLos, 'st-attention': stAttention, 'st-round': stRound, 'st-rad': stRad
+  };
+
+  SG.hasVisual = function (spec) {
+    return !!VISUALS[typeof spec === 'string' ? spec : spec && spec.id];
+  };
+  SG.visual = function (spec) {
+    var fn = VISUALS[typeof spec === 'string' ? spec : spec && spec.id];
+    if (!fn) return '';
+    var v = fn(typeof spec === 'string' ? {} : spec);
+    return '<figure class="viz">' + v.svg + '<figcaption>' + esc(v.caption) + '</figcaption></figure>';
+  };
+  SG.cover = function (id) {
+    return COVERS[id] ? COVERS[id]() : '';
+  };
+})();

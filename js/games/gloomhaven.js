@@ -10,6 +10,8 @@ SG.register({
   tint: '#8a5a3c',
   blurb: 'Кооперативні бої в підземеллях. Кожен хід це дві карти з руки, і рука тане.',
   setupChapters: ['Підготовка'],
+  cover: 'gh-cover',
+  gallery: ['gh-card', 'gh-two', 'gh-spawn'],
   tokens: {},
 
   gist: [
@@ -161,6 +163,7 @@ SG.register({
         label: 'Відчиняю двері', hint: 'нова кімната',
         step: {
           title: 'Двері й нова кімната',
+          visual: { id: 'gh-spawn', n: ctx.n },
           todo: [
             'Стань на клітинку дверей. Двері відчинено, рух можна продовжувати.',
             'Одразу розставте монстрів нової кімнати за схемою зі сценарію. Вас ' + ctx.n + ', тож дивіться на ' + slot + ' частину значка монстра.',
@@ -199,7 +202,7 @@ SG.register({
     }
     function helpStep(i, chapter, who) {
       var s = HELP[i].step;
-      return { chapter: chapter, who: who, title: s.title, text: s.text, todo: s.todo, rule: s.rule, tip: s.tip, more: s.more, nextLabel: 'Зрозуміло' };
+      return { chapter: chapter, who: who, title: s.title, text: s.text, visual: s.visual, todo: s.todo, rule: s.rule, tip: s.tip, more: s.more, nextLabel: 'Зрозуміло' };
     }
 
     yield {
@@ -228,6 +231,7 @@ SG.register({
       chapter: SETUP, who: 'all',
       title: 'Як читати карту здібностей',
       text: 'Покладіть перед собою будь-яку карту з руки:',
+      visual: 'gh-card',
       todo: [
         '**Верхня половина** це верхня дія. Найчастіше атака.',
         '**Нижня половина** це нижня дія. Найчастіше рух.',
@@ -251,6 +255,7 @@ SG.register({
       chapter: SETUP, who: 'all',
       title: 'Розкладіть сценарій 1',
       text: 'Розгорніть книгу сценаріїв на першому сценарії, «Чорний курган» (Black Barrow).',
+      visual: { id: 'gh-spawn', n: ctx.n },
       todo: [
         'Складіть плитки карти як на схемі.',
         'Покладіть двері, скарб і перешкоди туди, де вони намальовані.',
@@ -303,6 +308,7 @@ SG.register({
         'З однієї зіграєш верхню дію, з другої нижню. Яку саме, вирішиш уже у свій хід.',
         'Одну з двох поклади зверху. Це **провідна карта**: її число стане твоєю ініціативою.'
       ],
+      visual: 'gh-two',
       rule: 'Радитися можна лише загально: «піду рано й ударю того, що ліворуч». Показувати карти й називати числа не можна.',
       tip: 'Для першого ходу візьми одну карту з рухом унизу та одну з атакою вгорі.'
     };
