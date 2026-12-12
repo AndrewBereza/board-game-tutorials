@@ -148,7 +148,7 @@
     });
     var H = 6 + items.length * (bh + gap);
     if (loopText) {
-      var yTop = 6 + bh / 2, yBot = 6 + (items.length - 1) * (bh + gap) + bh / 2, xr = 318;
+      var yTop = 6 + bh / 2, yBot = 6 + (items.length - 1) * (bh + gap) + bh / 2, xr = 311;
       out += path('M' + (x + bw) + ' ' + yBot + ' H' + xr + ' V' + yTop, { stroke: INK, sw: 1.5, opacity: 0.6 });
       out += arrow(xr, yTop, x + bw + 2, yTop, { head: 6, sw: 1.5, opacity: 0.6 });
       out += el('text', { x: 332, y: (yTop + yBot) / 2, 'font-size': 10.5, 'text-anchor': 'middle', fill: INK, opacity: 0.7, transform: 'rotate(90 332 ' + (yTop + yBot) / 2 + ')' }, esc(loopText));
@@ -170,8 +170,8 @@
     }
     return out;
   }
-  function house(x, y, color) {
-    return poly([[x - 7, y + 6], [x - 7, y - 2], [x, y - 9], [x + 7, y - 2], [x + 7, y + 6]], { fill: color, stroke: CARD, sw: 1.8 });
+  function house(x, y, color, stroke) {
+    return poly([[x - 7, y + 6], [x - 7, y - 2], [x, y - 9], [x + 7, y - 2], [x + 7, y + 6]], { fill: color, stroke: stroke || CARD, sw: 1.8 });
   }
   function road(x1, y1, x2, y2, color) {
     var t = 0.18, ax = x1 + (x2 - x1) * t, ay = y1 + (y2 - y1) * t, bx = x2 - (x2 - x1) * t, by = y2 - (y2 - y1) * t;
@@ -693,6 +693,63 @@
     };
   }
 
+
+  function duneRound() {
+    return {
+      svg: ladder('П’ять фаз раунду', [
+        { t: 'Початок раунду', s: 'нова карта конфлікту, кожен бере 5 карт' },
+        { t: 'Ходи гравців', s: 'по колу: відправити агента або розкрити карти' },
+        { t: 'Бій', s: 'порівняння сили, нагороди з карти конфлікту' },
+        { t: 'Видобуток', s: 'прянощі на вільні локації видобутку' },
+        { t: 'Відкликання', s: 'перевірка кінця гри, агенти повертаються' }
+      ], 'наступний раунд'),
+      caption: 'Так іде кожен раунд. Раундів щонайбільше десять: стільки карт у колоді конфліктів.'
+    };
+  }
+
+  function duneTurn() {
+    var out = '';
+    out += rect(6, 8, 160, 150, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 }) + rect(174, 8, 160, 150, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 });
+    out += txt(86, 28, 'Відправити агента', { size: 11.5, bold: true }) + txt(254, 28, 'Розкрити карти', { size: 11.5, bold: true });
+    // ліворуч: одна карта + агент -> локація
+    out += rect(24, 46, 34, 48, { rx: 4, fill: CARD, stroke: INK, sw: 1.2 }) + poly([[33, 56], [41, 56], [37, 49]], { fill: SAND.dark });
+    out += pawn(78, 92, '#d8412f', 0.9);
+    out += arrow(94, 72, 116, 72, { head: 6 });
+    out += circ(138, 72, 17, { fill: SAND.light, stroke: INK, sw: 1.5 }) + poly([[134, 76], [142, 76], [138, 69]], { fill: SAND.dark });
+    out += txt(86, 118, '1 карта і 1 агент', { size: 10.5 }) + txt(86, 132, 'ефект локації', { size: 10.5, opacity: 0.7 }) + txt(86, 146, 'і рамки агента', { size: 10.5, opacity: 0.7 });
+    // праворуч: решта руки -> переконливість і мечі
+    [0, 1, 2].forEach(function (i) { out += rect(190 + i * 14, 46 + i * 3, 34, 48, { rx: 4, fill: CARD, stroke: INK, sw: 1.2 }); });
+    out += arrow(262, 72, 280, 72, { head: 6 });
+    out += poly([[302, 52], [312, 62], [302, 72], [292, 62]], { fill: '#3d7a5a', stroke: INK, sw: 1 });
+    out += sword(302, 88);
+    out += txt(254, 118, 'уся решта руки', { size: 10.5 }) + txt(254, 132, 'переконливість: купити карти', { size: 10, opacity: 0.7 }) + txt(254, 146, 'мечі: сила в бою', { size: 10, opacity: 0.7 });
+    return {
+      svg: svg(340, 166, 'Два види ходу: відправити агента або розкрити карти', out),
+      caption: 'Поки є агенти, відправляєш їх по одному. Коли вирішиш, що досить, розкриваєш решту руки, і на цьому твої ходи в раунді закінчуються.'
+    };
+  }
+
+  function duneCard() {
+    var out = rect(110, 22, 124, 178, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 });
+    out += circ(126, 40, 7, { fill: SAND.mid }) + poly([[121, 62], [131, 62], [126, 53]], { fill: SAND.dark }) + rect(121, 69, 10, 10, { fill: '#3f8fd0' });
+    out += rect(142, 34, 60, 6, { rx: 2, fill: INK, fo: 0.3 });
+    out += poly([[218, 30], [228, 40], [218, 50], [208, 40]], { fill: '#3d7a5a', stroke: INK, sw: 1 }) + txt(218, 44, '3', { size: 11, bold: true, fill: '#fff' });
+    out += rect(142, 50, 84, 40, { rx: 4, fill: INK, fo: 0.07 });
+    out += rect(118, 98, 108, 42, { rx: 5, fill: SAND.light, fo: 0.6, stroke: INK, sw: 1, so: 0.4 });
+    out += rect(128, 110, 60, 4, { rx: 2, fill: INK, fo: 0.3 }) + rect(128, 122, 44, 4, { rx: 2, fill: INK, fo: 0.3 });
+    out += rect(118, 148, 108, 44, { rx: 5, fill: '#3d7a5a', fo: 0.2, stroke: INK, sw: 1, so: 0.4 });
+    out += poly([[140, 162], [148, 170], [140, 178], [132, 170]], { fill: '#3d7a5a', stroke: INK, sw: 1 }) + txt(140, 174, '1', { size: 10, bold: true, fill: '#fff' });
+    out += sword(170, 170);
+    out += lead(101, 58, 118, 58) + txt(98, 56, 'значки', { anchor: 'end', size: 11 }) + txt(98, 69, 'агента', { anchor: 'end', size: 11 });
+    out += lead(230, 40, 246, 40) + txt(249, 44, 'ціна', { anchor: 'start', size: 11 });
+    out += lead(101, 118, 117, 118) + txt(98, 116, 'рамка', { anchor: 'end', size: 11 }) + txt(98, 129, 'агента', { anchor: 'end', size: 11 });
+    out += lead(227, 170, 246, 170) + txt(249, 168, 'рамка', { anchor: 'start', size: 11 }) + txt(249, 181, 'розкриття', { anchor: 'start', size: 11 });
+    return {
+      svg: svg(340, 208, 'Схема карти: значки агента, ціна, рамка агента, рамка розкриття', out),
+      caption: 'Значки агента кажуть, на які локації з цією картою можна піти. З двох рамок за хід працює лише одна.'
+    };
+  }
+
   /* ---------- Жах Аркгема ---------- */
 
   var NIGHT = '#2f4858';
@@ -721,10 +778,219 @@
       out += txt(x + 18, 39, v, { size: 18, bold: true, fill: ok ? '#fff' : INK });
       if (ok) out += txt(x + 18, 66, 'успіх', { size: 10.5, bold: true, fill: GREEN });
     });
-    out += txt(170, 88, 'навичка 5: кидаєш п’ять кубиків, тут два успіхи', { size: 10.5, opacity: 0.7 });
+    out += txt(170, 88, 'вміння 5: кидаєш п’ять кубиків, тут два успіхи', { size: 10.5, opacity: 0.7 });
     return {
       svg: svg(340, 96, 'П’ять кубиків: результати 5 і 6 це успіхи', out),
-      caption: 'Перевірка навички: кидаєш стільки кубиків, скільки значення навички з модифікаторами. Кожна 5 або 6 це успіх.'
+      caption: 'Перевірка вмінь: кидаєш стільки кубиків, скільки значення вміння з модифікаторами. Кожна 5 або 6 це успіх.'
+    };
+  }
+
+
+
+  function ahRound() {
+    return {
+      svg: flow('Чотири фази раунду: дії, монстри, зустрічі, міт', [
+        { t: 'Дії', s: '2 різні дії' }, { t: 'Монстри', s: 'рух і атака' },
+        { t: 'Зустрічі', s: 'карта зони' }, { t: 'Міт', s: '2 жетони' }
+      ], 'наступний раунд'),
+      caption: 'Чотири фази раунду. У фазах дій і зустрічей дослідники ходять у будь-якому порядку.'
+    };
+  }
+
+  function ahDecks() {
+    var out = '';
+    function deck(x, title) {
+      for (var i = 3; i >= 0; i--) out += rect(x + i * 2, 50 - i * 3, 70, 44, { rx: 5, fill: i ? CARD : '#fff', stroke: INK, sw: 1.2 });
+      out += txt(x + 35, 76, title, { size: 10.5, bold: true });
+    }
+    deck(48, 'події');
+    deck(222, 'монстри');
+    out += arrow(83, 14, 83, 36, { head: 6 }) + txt(83, 10, 'доказ, прорив воріт', { size: 10 });
+    out += arrow(83, 98, 83, 120, { head: 6 }) + txt(83, 133, 'приреченість', { size: 10 });
+    out += arrow(257, 36, 257, 14, { head: 6, stroke: GREEN }) + txt(257, 10, 'переможений', { size: 10 });
+    out += arrow(257, 98, 257, 120, { head: 6 }) + txt(257, 133, 'нова поява', { size: 10 });
+    out += txt(170, 62, 'верх', { size: 10, opacity: 0.6 }) + txt(170, 98, 'низ', { size: 10, opacity: 0.6 });
+    return {
+      svg: svg(340, 140, 'Звідки беруть карти: верх і низ колод подій та монстрів', out),
+      caption: 'Доказ і прорив воріт беруть верхню карту подій, приреченість нижню. Новий монстр виходить з низу колоди, а переможений повертається наверх.'
+    };
+  }
+
+  /* ---------- Пандемія ---------- */
+
+  var BUG = { blue: '#2463c9', yellow: '#e2ae00', black: '#1f2a2e', red: '#d8412f' };
+  function city(x, y, color, r) { return circ(x, y, r || 8, { fill: color, stroke: CARD, sw: 1.8 }); }
+  function bug(x, y, color) { return rect(x - 4.5, y - 4.5, 9, 9, { rx: 2, fill: color, stroke: CARD, sw: 1 }); }
+
+  function panCover() {
+    var out = '', nodes = {
+      a: [40, 52, 'blue'], b: [92, 36, 'blue'], c: [134, 66, 'blue'], d: [76, 100, 'yellow'], e: [130, 122, 'yellow'],
+      f: [186, 44, 'black'], g: [214, 92, 'black'], h: [262, 52, 'red'], i: [284, 108, 'red'], j: [180, 128, 'yellow']
+    };
+    [['a', 'b'], ['b', 'c'], ['a', 'd'], ['c', 'd'], ['d', 'e'], ['c', 'f'], ['f', 'g'], ['c', 'g'], ['f', 'h'], ['h', 'i'], ['g', 'i'], ['e', 'j'], ['j', 'g']].forEach(function (l) {
+      out += line(nodes[l[0]][0], nodes[l[0]][1], nodes[l[1]][0], nodes[l[1]][1], { sw: 1.5, opacity: 0.4 });
+    });
+    for (var k in nodes) out += city(nodes[k][0], nodes[k][1], BUG[nodes[k][2]]);
+    out += bug(146, 54, BUG.blue) + bug(156, 54, BUG.blue) + bug(151, 45, BUG.blue);
+    out += bug(226, 80, BUG.black) + bug(236, 80, BUG.black);
+    out += bug(88, 112, BUG.yellow) + bug(296, 96, BUG.red) + bug(274, 40, BUG.red);
+    out += house(92, 18, '#fff', INK);
+    out += pawn(100, 44, '#2f9e5b', 0.8) + pawn(196, 126, '#e07a1f', 0.8);
+    return svg(320, 150, 'Мережа міст чотирьох кольорів із кубиками хвороб, дослідницькою станцією та фішками', out);
+  }
+
+  function panTurn() {
+    return {
+      svg: flow('Хід гравця: чотири дії, дві карти, зараження міст', [
+        { t: '4 дії', s: 'рух, лікування' }, { t: '2 карти', s: 'з колоди гравців' }, { t: 'Зараження', s: 'нові кубики' }
+      ], 'хід наступного гравця'),
+      caption: 'Кожен хід складається з трьох кроків, завжди в такому порядку.'
+    };
+  }
+
+  function panSetup() {
+    var out = '';
+    [3, 2, 1].forEach(function (n, g) {
+      var x0 = 18 + g * 108;
+      out += txt(x0 + 44, 16, '3 міста по ' + n, { size: 11.5, bold: true });
+      for (var c = 0; c < 3; c++) {
+        var x = x0 + 14 + c * 30, col = [BUG.blue, BUG.red, BUG.yellow, BUG.black][(g + c) % 4];
+        out += city(x, 40, col, 9);
+        for (var k = 0; k < n; k++) out += bug(x, 58 + k * 11, col);
+      }
+    });
+    return {
+      svg: svg(340, 96, 'Початкове зараження: три міста по три кубики, три по два, три по одному', out),
+      caption: 'Дев’ять карт зараження на старті: перші три міста отримують по 3 кубики, наступні три по 2, останні три по 1.'
+    };
+  }
+
+  function panOutbreak() {
+    var out = '', cx = 120, cy = 80, n = [[40, 34], [200, 34], [40, 126], [200, 126]];
+    n.forEach(function (p) {
+      out += line(cx, cy, p[0], p[1], { sw: 1.5, opacity: 0.35 });
+      var mx = cx + (p[0] - cx) * 0.38, my = cy + (p[1] - cy) * 0.38, ex = cx + (p[0] - cx) * 0.78, ey = cy + (p[1] - cy) * 0.78;
+      out += arrow(mx, my, ex, ey, { stroke: RED, sw: 2.2 });
+      out += city(p[0], p[1], BUG.blue, 10) + bug(p[0] + 16, p[1], BUG.blue);
+    });
+    out += city(cx, cy, BUG.blue, 13);
+    out += bug(cx - 11, cy + 22, BUG.blue) + bug(cx, cy + 22, BUG.blue) + bug(cx + 11, cy + 22, BUG.blue);
+    out += txt(cx, cy + 44, 'уже 3 кубики', { size: 10.5, opacity: 0.7 });
+    out += circ(286, 62, 20, { fill: '#fff', stroke: RED, sw: 2.5 }) + txt(286, 68, '+1', { size: 15, bold: true, fill: RED });
+    out += txt(286, 98, 'маркер', { size: 10.5, opacity: 0.7 }) + txt(286, 111, 'спалахів', { size: 10.5, opacity: 0.7 });
+    return {
+      svg: svg(340, 160, 'Спалах: місто з трьома кубиками не отримує четвертий, натомість кубик отримує кожне сусіднє місто', out),
+      caption: 'Четвертий кубик того самого кольору в місто не кладуть. Натомість по одному кубику отримує кожне сусіднє місто, а маркер спалахів росте на 1.'
+    };
+  }
+
+  function panEpidemic() {
+    return {
+      svg: ladder('Три кроки епідемії: посилення, зараження, загострення', [
+        { t: 'Посилення', s: 'маркер швидкості зараження на крок уперед' },
+        { t: 'Зараження', s: 'нижня карта колоди зараження: 3 кубики в це місто' },
+        { t: 'Загострення', s: 'скид зараження перетасувати й покласти зверху колоди' }
+      ]),
+      caption: 'Після епідемії міста, які вже хворіли, повертаються на верх колоди й невдовзі заразяться знову.'
+    };
+  }
+
+
+  /* ---------- Доля Братства ---------- */
+
+  var SHADOW = '#2b2630', FREE = '#3a78b5';
+  function nazgul(x, y) {
+    return path('M' + f(x - 7) + ' ' + f(y + 9) + ' Q' + f(x - 7) + ' ' + f(y - 10) + ' ' + f(x) + ' ' + f(y - 11) + ' Q' + f(x + 7) + ' ' + f(y - 10) + ' ' + f(x + 7) + ' ' + f(y + 9) + ' Z', { fill: SHADOW, stroke: CARD, sw: 1 });
+  }
+  function die(x, y, s, fill) { return rect(x, y, s, s, { rx: 3, fill: fill || '#fff', stroke: INK, sw: 1.2 }); }
+
+  function lotrCover() {
+    var out = '';
+    out += path('M0 150 V118 Q40 92 84 112 T170 104 T262 112 T320 100 V150 Z', { fill: '#8fae5a' });
+    out += poly([[112, 112], [140, 62], [168, 112]], { fill: '#8d8f98' }) + poly([[150, 112], [176, 74], [202, 112]], { fill: '#a6a8b0' });
+    out += poly([[240, 112], [276, 40], [312, 112]], { fill: SHADOW }) + poly([[266, 60], [276, 40], [286, 60]], { fill: RED });
+    out += ell(276, 22, 16, 8, { fill: '#e2ae00', stroke: SHADOW, sw: 1.5 }) + ell(276, 22, 2.5, 7, { fill: SHADOW });
+    out += path('M40 120 Q80 96 120 122 T206 118 T258 108', { stroke: CARD, sw: 2.5 });
+    out += path('M40 120 Q80 96 120 122 T206 118 T258 108', { stroke: INK, sw: 1.2, opacity: 0.6 });
+    out += pawn(40, 122, '#2f9e5b', 0.8) + pawn(54, 126, '#e9a400', 0.7);
+    out += rect(92, 118, 10, 10, { rx: 2, fill: FREE, stroke: CARD, sw: 1 }) + rect(210, 112, 10, 10, { rx: 2, fill: SHADOW, stroke: CARD, sw: 1 }) + rect(222, 112, 10, 10, { rx: 2, fill: SHADOW, stroke: CARD, sw: 1 });
+    out += nazgul(190, 96);
+    return svg(320, 150, 'Шлях від зелених пагорбів через гори до вогняної гори під оком', out);
+  }
+
+  function lotrTurn() {
+    return {
+      svg: flow('Хід гравця: дії, дві карти гравців, карти Тіні', [
+        { t: 'Дії', s: '4 одним і 1 другим' }, { t: '2 карти', s: 'з колоди гравців' }, { t: 'Карти Тіні', s: 'за рівнем загрози' }
+      ], 'хід наступного гравця'),
+      caption: 'Три кроки ходу, завжди в такому порядку.'
+    };
+  }
+
+  function lotrHope() {
+    var out = '', x0 = 96, w = 26;
+    out += txt(8, 34, 'Надія', { anchor: 'start', bold: true });
+    for (var i = 0; i <= 8; i++) {
+      var v = 8 - i, x = x0 + i * w;
+      out += rect(x, 18, w - 3, 24, { rx: 5, fill: v === 0 ? RED : '#e2ae00', fo: v === 0 ? 0.9 : 0.25 + v * 0.07, stroke: INK, sw: v === 6 ? 2.5 : 0.8 });
+      out += txt(x + (w - 3) / 2, 35, v, { size: 12, bold: true, fill: v === 0 ? '#fff' : INK });
+    }
+    out += txt(x0 + 2 * w + 11, 58, 'старт', { size: 10.5, opacity: 0.7 }) + txt(x0 + 8 * w + 11, 58, 'поразка', { size: 10.5, bold: true, fill: RED });
+    out += txt(8, 96, 'Загроза', { anchor: 'start', bold: true });
+    [2, 2, 3, 3, 4, 4, 5].forEach(function (v, k) {
+      var x = x0 + k * 33;
+      out += rect(x, 80, 29, 24, { rx: 5, fill: SHADOW, fo: 0.15 + k * 0.11, stroke: INK, sw: k === 0 ? 2.5 : 0.8 });
+      out += txt(x + 14.5, 97, v, { size: 12, bold: true, fill: k > 3 ? '#fff' : INK });
+    });
+    out += txt(x0 + 14, 120, 'старт', { size: 10.5, opacity: 0.7 }) + txt(332, 120, 'скільки карт Тіні тягти', { anchor: 'end', size: 10.5, opacity: 0.7 });
+    return {
+      svg: svg(340, 128, 'Шкала надії від 8 до 0 і шкала загрози від 2 до 5', out),
+      caption: 'Надія це ваше спільне життя: дійшла до нуля, гра програна. Загроза показує, скільки карт Тіні відкривають наприкінці кожного ходу.'
+    };
+  }
+
+  function lotrSearch() {
+    var out = '';
+    out += rect(8, 10, 176, 124, { rx: 14, stroke: INK, sw: 1.2, dash: '5 4', so: 0.6 }) + txt(96, 126, 'регіон', { size: 10.5, opacity: 0.7 });
+    out += circ(66, 64, 34, { fill: '#8fae5a', fo: 0.35, stroke: INK, sw: 1.2 }) + txt(66, 112, 'локація Фродо', { size: 10.5, opacity: 0.7 });
+    out += pawn(56, 74, '#2f9e5b', 0.9);
+    out += rect(70, 62, 11, 11, { rx: 2, fill: SHADOW, stroke: CARD, sw: 1 }) + rect(83, 62, 11, 11, { rx: 2, fill: SHADOW, stroke: CARD, sw: 1 });
+    out += nazgul(134, 40) + nazgul(156, 70);
+    out += arrow(192, 68, 214, 68, { head: 6 });
+    for (var i = 0; i < 4; i++) out += die(222 + i * 27, 56, 22, i < 2 ? '#e7e3ee' : '#d9d9d9');
+    out += txt(275, 44, '4 кубики пошуку', { size: 11.5, bold: true });
+    out += txt(275, 96, '2 за назґŷлів у регіоні', { size: 10, opacity: 0.75 }) + txt(275, 110, '2 за загони Тіні в локації', { size: 10, opacity: 0.75 });
+    return {
+      svg: svg(340, 142, 'Пошуковий кидок: кубик за кожного назґŷла в регіоні та за кожен загін Тіні в локації Фродо', out),
+      caption: 'Назґŷлів рахують по всьому регіону, загони Тіні лише в тій локації, де стоїть Фродо. Більше семи кубиків не кидають.'
+    };
+  }
+
+  function lotrSkies() {
+    return {
+      svg: ladder('Чотири кроки карти «Небеса темніють»', [
+        { t: 'Тінь росте', s: 'рівень загрози на крок уперед' },
+        { t: 'Я бачу тебе!', s: 'Око вже біля Фродо: −2 надії. Інакше Око йде до нього' },
+        { t: 'Під покровом темряви', s: '3 загони Тіні в названу локацію' },
+        { t: 'Небезпека посилюється', s: 'скид Тіні перетасувати й покласти зверху колоди' }
+      ]),
+      caption: 'Після цього карту прибирають із гри. Іншу карту замість неї не тягнуть.'
+    };
+  }
+
+  function lotrShadow() {
+    var out = rect(16, 10, 178, 150, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 });
+    out += rect(22, 16, 166, 66, { rx: 6, fill: RED, fo: 0.16 }) + rect(22, 88, 166, 66, { rx: 6, fill: SHADOW, fo: 0.16 });
+    out += rect(30, 24, 12, 18, { fill: RED }) + txt(50, 38, 'Просування', { anchor: 'start', size: 12, bold: true });
+    out += txt(30, 58, 'загони Тіні йдуть на крок', { anchor: 'start', size: 10 }) + txt(30, 71, 'уздовж лінії зіткнень', { anchor: 'start', size: 10 });
+    out += rect(30, 96, 12, 18, { fill: SHADOW }) + txt(50, 110, 'Підкріплення', { anchor: 'start', size: 12, bold: true });
+    out += txt(30, 130, '+1 загін Тіні в локацію', { anchor: 'start', size: 10 }) + txt(30, 143, 'і наказ Оку чи назґŷлам', { anchor: 'start', size: 10 });
+    out += rect(236, 30, 70, 92, { rx: 8, fill: SHADOW, fo: 0.85, stroke: INK, sw: 1.5 }) + rect(262, 30, 16, 26, { fill: RED });
+    out += txt(271, 138, 'сорочка наступної', { size: 10, opacity: 0.75 }) + txt(271, 151, 'карти в колоді', { size: 10, opacity: 0.75 });
+    out += arrow(232, 50, 198, 46, { stroke: RED, sw: 2 });
+    return {
+      svg: svg(340, 168, 'Карта Тіні з двома половинами та сорочка наступної карти, яка вказує, котру половину виконувати', out),
+      caption: 'Відкрив карту Тіні, глянь на сорочку наступної карти в колоді. Червоний прапор на ній означає верхню половину, чорний нижню.'
     };
   }
 
@@ -733,7 +999,7 @@
   var COVERS = {
     'catan-cover': catanCover, 'wing-cover': wingCover, 'mars-cover': marsCover,
     'gh-cover': ghCover, 'rl-cover': rlCover, 'st-cover': stCover,
-    'dune-cover': duneCover, 'ah-cover': ahCover
+    'dune-cover': duneCover, 'ah-cover': ahCover, 'pan-cover': panCover, 'lotr-cover': lotrCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -742,7 +1008,10 @@
     'gh-card': ghCard, 'gh-two': ghTwo, 'gh-spawn': ghSpawn,
     'rl-turn': rlTurn, 'rl-tile': rlTile, 'rl-range': rlRange,
     'st-los': stLos, 'st-attention': stAttention, 'st-round': stRound, 'st-rad': stRad,
-    'dune-combat': duneCombat, 'ah-test': ahTest
+    'dune-combat': duneCombat, 'dune-round': duneRound, 'dune-turn': duneTurn, 'dune-card': duneCard,
+    'ah-test': ahTest, 'ah-round': ahRound, 'ah-decks': ahDecks,
+    'pan-turn': panTurn, 'pan-setup': panSetup, 'pan-outbreak': panOutbreak, 'pan-epidemic': panEpidemic,
+    'lotr-turn': lotrTurn, 'lotr-hope': lotrHope, 'lotr-search': lotrSearch, 'lotr-skies': lotrSkies, 'lotr-shadow': lotrShadow
   };
 
   SG.hasVisual = function (spec) {
