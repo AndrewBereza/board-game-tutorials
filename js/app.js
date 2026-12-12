@@ -126,9 +126,14 @@
     }
   }
 
+  // ведучий може вміти менше складів, ніж сама гра (наприклад, без соло-режиму)
+  function guideRange(game) {
+    return game.guidePlayers || game.players;
+  }
+
   function stepsBeforeFirstTurn(game) {
     var names = [];
-    for (var i = 0; i < game.players[0]; i++) names.push('Гравець ' + (i + 1));
+    for (var i = 0; i < guideRange(game)[0]; i++) names.push('Гравець ' + (i + 1));
     try {
       var it = game.guide(makeCtx(names));
       var r = it.next(), count = 0;
@@ -287,7 +292,7 @@
 
   function lobbyState(game) {
     if (!lobby[game.id]) {
-      lobby[game.id] = { n: game.defaultPlayers || game.players[0], names: [] };
+      lobby[game.id] = { n: game.defaultPlayers || guideRange(game)[0], names: [] };
     }
     return lobby[game.id];
   }
@@ -302,7 +307,8 @@
     document.title = game.title + ' · гравці';
     var st = lobbyState(game);
     var counts = '';
-    for (var n = game.players[0]; n <= game.players[1]; n++) {
+    var range = guideRange(game);
+    for (var n = range[0]; n <= range[1]; n++) {
       counts += '<button type="button" class="seg' + (n === st.n ? ' on' : '') + '" data-act="count" data-n="' + n + '" aria-pressed="' + (n === st.n) + '">' + n + '</button>';
     }
     var names = '';
@@ -318,6 +324,7 @@
         '<div class="scard-top"><span class="scard-no">Перед початком</span></div>' +
         '<h1 tabindex="-1">Скільки вас за столом?</h1>' +
         '<div class="segs" role="group" aria-label="Кількість гравців">' + counts + '</div>' +
+        (game.guideNote ? '<p class="lobby-hint">' + esc(game.guideNote) + '</p>' : '') +
         '<p class="lobby-hint">Впишіть імена по колу за годинниковою стрілкою, так, як сидите. Можна й не вписувати.</p>' +
         '<div class="names">' + names + '</div>' +
         '<button class="btn btn-main btn-wide" type="submit">Почати</button>' +

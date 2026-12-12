@@ -134,6 +134,28 @@
     return svg(W, H, label, out);
   }
 
+
+  // фази стовпчиком: для ланцюжків, де в рядок слова не вміщаються
+  function ladder(label, items, loopText) {
+    var W = 340, bh = 32, gap = 9, x = 8, bw = loopText ? 292 : 324, out = '';
+    items.forEach(function (it, i) {
+      var y = 6 + i * (bh + gap);
+      out += rect(x, y, bw, bh, { rx: 9, fill: '#fff', stroke: INK, sw: 1.5 });
+      out += circ(x + 18, y + bh / 2, 10, { fill: INK }) + txt(x + 18, y + bh / 2 + 4, i + 1, { size: 11.5, bold: true, fill: CARD });
+      out += txt(x + 36, y + 14, it.t, { anchor: 'start', size: 11.5, bold: true });
+      out += txt(x + 36, y + 26, it.s, { anchor: 'start', size: 10, opacity: 0.7 });
+      if (i < items.length - 1) out += arrow(x + 18, y + bh + 1, x + 18, y + bh + gap - 1, { head: 5, sw: 1.5 });
+    });
+    var H = 6 + items.length * (bh + gap);
+    if (loopText) {
+      var yTop = 6 + bh / 2, yBot = 6 + (items.length - 1) * (bh + gap) + bh / 2, xr = 318;
+      out += path('M' + (x + bw) + ' ' + yBot + ' H' + xr + ' V' + yTop, { stroke: INK, sw: 1.5, opacity: 0.6 });
+      out += arrow(xr, yTop, x + bw + 2, yTop, { head: 6, sw: 1.5, opacity: 0.6 });
+      out += el('text', { x: 332, y: (yTop + yBot) / 2, 'font-size': 10.5, 'text-anchor': 'middle', fill: INK, opacity: 0.7, transform: 'rotate(90 332 ' + (yTop + yBot) / 2 + ')' }, esc(loopText));
+    }
+    return svg(W, H, label, out);
+  }
+
   /* ---------- Колонізатори ---------- */
 
   var LAND = { forest: '#2f7d4a', hills: '#b5523b', pasture: '#8fbf4d', fields: '#e0a82e', mountains: '#6d7a86', desert: '#d9c79a' };
@@ -636,11 +658,82 @@
     };
   }
 
+
+  /* ---------- Дюна: Імперіум ---------- */
+
+  var SAND = { light: '#ecc77a', mid: '#d9a352', dark: '#b97a3a', spice: '#d2601a' };
+  function cube(x, y, color, s) { s = s || 14; return rect(x, y, s, s, { rx: 3, fill: color, stroke: CARD, sw: 1.2 }); }
+  function sword(x, y) {
+    return line(x, y - 11, x, y + 6, { sw: 2.6 }) + line(x - 5, y + 3, x + 5, y + 3, { sw: 2.2 }) + line(x, y + 6, x, y + 11, { sw: 3.4 });
+  }
+
+  function duneCover() {
+    var out = circ(248, 44, 24, { fill: '#f6dd9c' });
+    out += path('M0 96 Q60 58 130 86 T250 78 T320 92 V150 H0 Z', { fill: SAND.light });
+    out += path('M0 118 Q70 84 150 110 T320 104 V150 H0 Z', { fill: SAND.mid });
+    out += path('M0 138 Q90 112 180 132 T320 128 V150 H0 Z', { fill: SAND.dark });
+    [[42, 104], [58, 110], [50, 116], [212, 100], [226, 106], [276, 118], [118, 124]].forEach(function (p) { out += circ(p[0], p[1], 2.4, { fill: SAND.spice }); });
+    out += pawn(96, 100, '#d8412f') + pawn(168, 112, '#2463c9') + pawn(288, 106, '#1f2a2e', 0.85);
+    return svg(320, 150, 'Піщані дюни під сонцем, агенти та розсипи прянощів', out);
+  }
+
+  function duneCombat() {
+    var out = '';
+    out += cube(30, 34, '#d8412f', 18) + cube(54, 34, '#d8412f', 18) + cube(78, 34, '#d8412f', 18);
+    out += txt(63, 76, '3 загони', { size: 11.5, bold: true }) + txt(63, 91, 'кожен дає 2', { size: 10.5, opacity: 0.7 });
+    out += txt(124, 49, '+', { size: 18, bold: true });
+    out += sword(158, 43) + sword(180, 43);
+    out += txt(169, 76, '2 мечі', { size: 11.5, bold: true }) + txt(169, 91, 'кожен дає 1', { size: 10.5, opacity: 0.7 });
+    out += txt(222, 49, '=', { size: 18, bold: true });
+    out += circ(278, 43, 24, { fill: '#fff', stroke: INK, sw: 2 }) + txt(278, 50, '8', { size: 20, bold: true });
+    out += txt(278, 91, 'сила в бою', { size: 10.5, opacity: 0.7 });
+    return {
+      svg: svg(340, 100, 'Сила в бою: три загони по два плюс два мечі дорівнює вісім', out),
+      caption: 'Сила в бою: по 2 за кожен свій загін у конфлікті та по 1 за кожен меч. Без жодного загону сила дорівнює нулю, скільки б мечів не було.'
+    };
+  }
+
+  /* ---------- Жах Аркгема ---------- */
+
+  var NIGHT = '#2f4858';
+  function hood(x, y, w, h) { return rect(x, y, w, h, { rx: 14, fill: NIGHT }); }
+  function spot(x, y) { return circ(x, y, 11, { fill: CARD, fo: 0.16, stroke: CARD, sw: 1.2 }); }
+  function doom(x, y) { return circ(x, y, 5, { fill: '#7a3fb8', stroke: CARD, sw: 1 }); }
+
+  function ahCover() {
+    var out = '';
+    out += line(100, 48, 168, 48, { stroke: NIGHT, sw: 12 }) + line(220, 78, 220, 96, { stroke: NIGHT, sw: 12 }) + line(96, 78, 150, 104, { stroke: NIGHT, sw: 12 });
+    out += hood(18, 16, 92, 64) + hood(160, 16, 120, 64) + hood(140, 92, 150, 48);
+    [[42, 36], [84, 36], [64, 62], [186, 36], [254, 36], [220, 60], [170, 116], [215, 116], [260, 116]].forEach(function (p) { out += spot(p[0], p[1]); });
+    out += circ(134, 48, 6, { fill: CARD, fo: 0.5 });
+    out += doom(250, 30) + doom(260, 38) + doom(176, 110);
+    out += pawn(42, 46, '#e9a400', 0.85) + pawn(215, 126, '#2463c9', 0.85);
+    out += monster(220, 60, 8);
+    out += circ(84, 34, 5, { stroke: '#e9c200', sw: 2 }) + line(88, 38, 92, 43, { stroke: '#e9c200', sw: 2.2 });
+    return svg(320, 150, 'Нічна мапа міста з районами, вулицями, дослідниками, монстром і жетонами приреченості', out);
+  }
+
+  function ahTest() {
+    var out = '', vals = [2, 5, 1, 6, 3];
+    vals.forEach(function (v, i) {
+      var x = 44 + i * 54, ok = v >= 5;
+      out += rect(x, 14, 36, 36, { rx: 8, fill: ok ? GREEN : '#fff', stroke: INK, sw: 1.5 });
+      out += txt(x + 18, 39, v, { size: 18, bold: true, fill: ok ? '#fff' : INK });
+      if (ok) out += txt(x + 18, 66, 'успіх', { size: 10.5, bold: true, fill: GREEN });
+    });
+    out += txt(170, 88, 'навичка 5: кидаєш п’ять кубиків, тут два успіхи', { size: 10.5, opacity: 0.7 });
+    return {
+      svg: svg(340, 96, 'П’ять кубиків: результати 5 і 6 це успіхи', out),
+      caption: 'Перевірка навички: кидаєш стільки кубиків, скільки значення навички з модифікаторами. Кожна 5 або 6 це успіх.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
     'catan-cover': catanCover, 'wing-cover': wingCover, 'mars-cover': marsCover,
-    'gh-cover': ghCover, 'rl-cover': rlCover, 'st-cover': stCover
+    'gh-cover': ghCover, 'rl-cover': rlCover, 'st-cover': stCover,
+    'dune-cover': duneCover, 'ah-cover': ahCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -648,7 +741,8 @@
     'mars-params': marsParams, 'mars-card': marsCard, 'mars-gen': marsGen,
     'gh-card': ghCard, 'gh-two': ghTwo, 'gh-spawn': ghSpawn,
     'rl-turn': rlTurn, 'rl-tile': rlTile, 'rl-range': rlRange,
-    'st-los': stLos, 'st-attention': stAttention, 'st-round': stRound, 'st-rad': stRad
+    'st-los': stLos, 'st-attention': stAttention, 'st-round': stRound, 'st-rad': stRad,
+    'dune-combat': duneCombat, 'ah-test': ahTest
   };
 
   SG.hasVisual = function (spec) {
