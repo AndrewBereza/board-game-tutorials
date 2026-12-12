@@ -994,12 +994,216 @@
     };
   }
 
+
+  /* ---------- Kinfire. Сходження ---------- */
+
+  var KIN = { red: '#c8432f', green: '#3f9a4f', blue: '#2f6fc4', dark: '#2b2630', glow: '#f2c14e' };
+  function wellCard(x, y, color, w, h) {
+    w = w || 44; h = h || 54;
+    return rect(x, y, w, h, { rx: 5, fill: '#fff', stroke: INK, sw: 1.2 }) + rect(x + 4, y + 4, w - 8, 9, { rx: 2, fill: color });
+  }
+
+  function kinCover() {
+    var out = circ(160, 76, 62, { fill: KIN.glow, fo: 0.35 }) + circ(160, 76, 40, { fill: KIN.glow, fo: 0.45 });
+    out += rect(138, 46, 44, 60, { rx: 6, fill: KIN.dark, stroke: CARD, sw: 2 }) + txt(160, 84, '?', { size: 22, bold: true, fill: KIN.glow });
+    out += wellCard(70, 20, KIN.red) + wellCard(206, 20, KIN.blue) + wellCard(70, 80, KIN.green) + wellCard(206, 80, KIN.red);
+    out += rect(20, 50, 40, 52, { rx: 5, fill: KIN.dark, fo: 0.8, stroke: CARD, sw: 1.5 }) + rect(16, 46, 40, 52, { rx: 5, fill: KIN.dark, stroke: CARD, sw: 1.5 });
+    [[268, 60, KIN.red], [284, 60, KIN.green], [268, 76, KIN.blue], [284, 76, '#fff']].forEach(function (d) { out += die(d[0], d[1], 13, d[2]); });
+    return svg(320, 150, 'Карта Володаря долілиць у центрі, довкола чотири карти Колодязя, колода та кубики', out);
+  }
+
+  function kinField() {
+    var out = '';
+    out += rect(148, 62, 44, 60, { rx: 6, fill: KIN.dark, stroke: INK, sw: 1.5 }) + txt(170, 99, '?', { size: 20, bold: true, fill: KIN.glow });
+    out += wellCard(148, 4, KIN.red) + wellCard(148, 126, KIN.green) + wellCard(92, 65, KIN.blue) + wellCard(204, 65, KIN.red);
+    out += rect(18, 69, 44, 54, { rx: 5, fill: KIN.dark, fo: 0.75, stroke: INK, sw: 1.2 }) + rect(14, 65, 44, 54, { rx: 5, fill: KIN.dark, stroke: INK, sw: 1.2 });
+    out += txt(38, 136, 'колода', { size: 10.5 }) + txt(38, 149, 'Колодязя', { size: 10.5 });
+    out += rect(282, 65, 44, 54, { rx: 5, stroke: INK, sw: 1.2, dash: '4 3', so: 0.6 }) + txt(304, 136, 'скид', { size: 10.5 }) + txt(304, 149, 'Колодязя', { size: 10.5 });
+    out += circ(304, 28, 17, { fill: '#fff', stroke: RED, sw: 2.5 }) + txt(304, 33, '10', { size: 13, bold: true }) + txt(262, 32, 'здоров’я', { size: 10.5, opacity: 0.75 });
+    out += txt(60, 20, 'Володар у центрі,', { size: 10.5, opacity: 0.75 }) + txt(60, 33, 'довкола 4 карти', { size: 10.5, opacity: 0.75 });
+    return {
+      svg: svg(340, 186, 'Розкладка: Володар долілиць у центрі, чотири карти Колодязя довкола, колода, скид і трекер здоров’я', out),
+      caption: 'Так виглядає стіл. У свій хід обираєш одну з чотирьох карт довкола Володаря.'
+    };
+  }
+
+  function kinCard() {
+    var out = rect(110, 8, 120, 184, { rx: 10, fill: '#fff', stroke: INK, sw: 1.5 });
+    out += rect(110, 8, 120, 26, { rx: 10, fill: KIN.red, fo: 0.85 }) + rect(110, 24, 120, 10, { fill: KIN.red, fo: 0.85 });
+    out += circ(130, 30, 14, { fill: '#fff', stroke: INK, sw: 2 }) + txt(130, 35.5, '3', { size: 15, bold: true });
+    out += rect(152, 16, 66, 5, { rx: 2, fill: '#fff', fo: 0.85 });
+    out += rect(120, 52, 100, 46, { rx: 5, fill: INK, fo: 0.07 });
+    out += rect(120, 106, 100, 44, { rx: 5, stroke: INK, sw: 1, so: 0.4 }) + rect(128, 116, 76, 4, { rx: 2, fill: INK, fo: 0.25 }) + rect(128, 126, 60, 4, { rx: 2, fill: INK, fo: 0.25 }) + rect(128, 136, 70, 4, { rx: 2, fill: INK, fo: 0.25 });
+    out += rect(116, 160, 108, 26, { rx: 6, fill: KIN.green, fo: 0.3, stroke: KIN.green, sw: 1.5 });
+    out += circ(134, 173, 9, { fill: KIN.green }) + txt(134, 177, '1', { size: 11.5, bold: true, fill: '#fff' });
+    out += lead(101, 30, 115, 30) + txt(98, 34, 'сила', { anchor: 'end', size: 11 });
+    out += lead(232, 20, 246, 20) + txt(249, 24, 'колір', { anchor: 'start', size: 11 });
+    out += lead(101, 128, 119, 128) + txt(98, 132, 'властивості', { anchor: 'end', size: 11 });
+    out += lead(226, 173, 246, 173) + txt(249, 177, 'посилення', { anchor: 'start', size: 11 });
+    return {
+      svg: svg(340, 200, 'Схема карти шукача: сила, колір, властивості, смужка посилення', out),
+      caption: 'Верх карти працює, коли граєш її сам. Нижня смужка працює, коли картою підсилюєш чужу дію, і її колір може бути іншим.'
+    };
+  }
+
+  function kinAttempt() {
+    var out = '';
+    out += rect(14, 14, 44, 56, { rx: 5, fill: '#fff', stroke: INK, sw: 1.2 }) + rect(18, 18, 36, 9, { rx: 2, fill: KIN.red }) + txt(36, 54, '3', { size: 20, bold: true });
+    out += txt(36, 86, 'сила карти', { size: 10, opacity: 0.75 });
+    out += txt(74, 48, '+', { size: 17, bold: true });
+    out += rect(90, 30, 46, 22, { rx: 5, fill: KIN.red, fo: 0.3, stroke: KIN.red, sw: 1.5 }) + txt(113, 46, '1', { size: 13, bold: true });
+    out += txt(113, 86, 'посилення', { size: 10, opacity: 0.75 });
+    out += txt(152, 48, '+', { size: 17, bold: true });
+    [KIN.red, KIN.green, KIN.red, '#fff'].forEach(function (c, i) { out += die(166 + (i % 2) * 22, 22 + Math.floor(i / 2) * 22, 18, c); });
+    out += txt(187, 86, '3 збіги', { size: 10, opacity: 0.75 });
+    out += txt(226, 48, '=', { size: 17, bold: true });
+    out += circ(270, 42, 24, { fill: '#fff', stroke: INK, sw: 2 }) + txt(270, 49, '7', { size: 20, bold: true });
+    out += txt(270, 86, 'прогрес', { size: 10, opacity: 0.75 });
+    out += txt(170, 108, 'червоний виклик: рахуються червоні грані та біле Світло', { size: 10, opacity: 0.7 });
+    return {
+      svg: svg(340, 116, 'Прогрес: сила карти плюс посилення плюс кубики, що збіглися з кольором виклику', out),
+      caption: 'Прогрес за спробу: сила зіграної карти, до двох посилень і кожен кубик кольору виклику. Набралося стільки, яка складність, і виклик подолано.'
+    };
+  }
+
+  function kinSteps() {
+    return {
+      svg: ladder('Чотири кроки проходження виклику', [
+        { t: 'Карта', s: 'за бажанням зіграй одну карту кольору виклику' },
+        { t: 'Посилення', s: 'інші шукачі додають до двох карт' },
+        { t: 'Кубики', s: 'кинь усі чотири, навіть якщо карту не грав' },
+        { t: 'Підсумок', s: 'поклади прогрес: виклик подолано чи провалено' }
+      ]),
+      caption: 'Кожна спроба йде цими кроками. Прогрес на невдалому виклику залишається лежати до наступної спроби.'
+    };
+  }
+
+
+  /* ---------- Манчкін ---------- */
+
+  var MK = { door: '#8a5a3c', gold: '#e2ae00' };
+
+  function mkCover() {
+    var out = '';
+    out += rect(40, 28, 70, 100, { rx: 8, fill: MK.door, stroke: CARD, sw: 2 });
+    out += path('M58 112 V70 a17 17 0 0 1 34 0 V112 Z', { fill: CARD, opacity: 0.9 }) + circ(86, 94, 2.5, { fill: MK.door });
+    out += rect(126, 28, 70, 100, { rx: 8, fill: MK.gold, stroke: CARD, sw: 2 });
+    out += rect(143, 74, 36, 26, { rx: 4, fill: CARD, opacity: 0.9 }) + path('M143 76 a18 14 0 0 1 36 0 Z', { fill: CARD, opacity: 0.9 }) + rect(158, 80, 6, 8, { fill: MK.gold });
+    out += monster(236, 62, 20) + poly([[222, 46], [226, 34], [232, 46]], { fill: RED }) + poly([[240, 46], [246, 34], [250, 46]], { fill: RED });
+    out += die(222, 98, 28, '#fff') + circ(230, 106, 2.5, { fill: INK }) + circ(242, 118, 2.5, { fill: INK }) + circ(236, 112, 2.5, { fill: INK });
+    out += circ(284, 112, 17, { fill: '#fff', stroke: INK, sw: 2 }) + txt(284, 118, '10', { size: 15, bold: true });
+    return svg(320, 150, 'Колода дверей, колода скарбів, потвора, кубик і позначка десятого рівня', out);
+  }
+
+  function mkTurn() {
+    return {
+      svg: ladder('Чотири фази ходу', [
+        { t: 'Виламуй двері', s: 'відкрий карту дверей: потвора, прокляття чи щось інше' },
+        { t: 'Шукай собі пригоди', s: 'потвори не було? можеш зіграти потвору з руки' },
+        { t: 'Обшукай кімнату', s: 'або замість пригод візьми ще карту дверей потай' },
+        { t: 'Роздача слонів', s: 'у руці більше 5 карт? зайві грай або роздай' }
+      ]),
+      caption: 'Друга й третя фази виключають одна одну: або шукаєш пригоди, або обшукуєш кімнату. Після бою чи втечі кімнату не обшукують.'
+    };
+  }
+
+  function mkFight() {
+    var out = '';
+    out += circ(52, 44, 24, { fill: '#fff', stroke: INK, sw: 2 }) + txt(52, 51, '4', { size: 20, bold: true }) + txt(52, 86, 'твій рівень', { size: 10.5, opacity: 0.75 });
+    out += txt(92, 51, '+', { size: 18, bold: true });
+    out += rect(108, 22, 44, 44, { rx: 8, fill: MK.gold, fo: 0.4, stroke: INK, sw: 1.5 }) + txt(130, 51, '5', { size: 20, bold: true }) + txt(130, 86, 'бонуси манаток', { size: 10.5, opacity: 0.75 });
+    out += txt(172, 51, '=', { size: 18, bold: true });
+    out += txt(198, 52, '9', { size: 24, bold: true, fill: GREEN });
+    out += txt(226, 51, '>', { size: 22, bold: true });
+    out += monster(280, 44, 24) + txt(280, 52, '8', { size: 20, bold: true, fill: '#fff' }) + txt(280, 86, 'рівень потвори', { size: 10.5, opacity: 0.75 });
+    return {
+      svg: svg(340, 96, 'Бойова сила гравця дев’ять проти потвори восьмого рівня', out),
+      caption: 'Твоя бойова сила має бути строго більшою за силу потвори. За нічиєї перемагає потвора.'
+    };
+  }
+
+  function mkGear() {
+    var out = pawn(170, 118, '#2463c9', 2.6);
+    function slot(x, y, w, label, n) {
+      out += rect(x, y, w, 30, { rx: 7, fill: '#fff', stroke: INK, sw: 1.2 }) + txt(x + w / 2, y + 14, label, { size: 10.5, bold: true }) + txt(x + w / 2, y + 25, n, { size: 9.5, opacity: 0.7 });
+    }
+    slot(16, 8, 96, 'на голову', '1 річ');
+    slot(228, 8, 96, 'обладунок', '1 річ');
+    slot(16, 62, 96, 'у руки', '2 руки на все');
+    slot(228, 62, 96, 'велика манатка', 'лише 1');
+    slot(122, 126, 96, 'на ноги', '1 пара');
+    out += lead(112, 28, 158, 56) + lead(228, 28, 182, 76) + lead(112, 78, 148, 92) + lead(228, 78, 196, 96);
+    return {
+      svg: svg(340, 162, 'Що можна носити: одна річ на голову, один обладунок, одна пара взуття, дві руки, одна велика манатка', out),
+      caption: 'Носити можна скільки завгодно дрібних манаток, але працює лише по одній на кожне місце. Зайве лежить «у рюкзаку» боком і бонусів не дає.'
+    };
+  }
+
+  /* ---------- Вибухові кошенята ---------- */
+
+  function bombCat(x, y, r) {
+    return poly([[x - r * 0.8, y - r * 0.5], [x - r * 0.55, y - r * 1.35], [x - r * 0.1, y - r * 0.85]], { fill: KIN.dark }) +
+      poly([[x + r * 0.8, y - r * 0.5], [x + r * 0.55, y - r * 1.35], [x + r * 0.1, y - r * 0.85]], { fill: KIN.dark }) +
+      circ(x, y, r, { fill: KIN.dark }) +
+      circ(x - r * 0.35, y - r * 0.1, r * 0.16, { fill: '#f2c14e' }) + circ(x + r * 0.35, y - r * 0.1, r * 0.16, { fill: '#f2c14e' }) +
+      path('M' + f(x + r * 0.7) + ' ' + f(y + r * 0.7) + ' q' + f(r * 0.6) + ' ' + f(r * 0.5) + ' ' + f(r * 0.9) + ' ' + f(-r * 0.1), { stroke: KIN.dark, sw: 2 }) +
+      circ(x + r * 1.6, y + r * 0.6, r * 0.22, { fill: RED });
+  }
+  function ekCard(x, y, color, w, h) {
+    w = w || 50; h = h || 68;
+    return rect(x, y, w, h, { rx: 6, fill: '#fff', stroke: INK, sw: 1.5 }) + rect(x + 4, y + 4, w - 8, 10, { rx: 2, fill: color });
+  }
+
+  function ekCover() {
+    var out = '';
+    for (var i = 3; i >= 0; i--) out += rect(46 + i * 3, 40 - i * 3, 62, 86, { rx: 7, fill: i ? '#b3362a' : RED, stroke: CARD, sw: 1.5 });
+    out += ekCard(134, 26, KIN.dark, 70, 98) + bombCat(166, 84, 17);
+    out += ekCard(222, 34, GREEN, 58, 82) + path('M240 78 l8 9 l14 -18', { stroke: GREEN, sw: 4 });
+    return svg(320, 150, 'Колода, карта з котом-бомбою та зелена карта знешкодження', out);
+  }
+
+  function ekTurn() {
+    return {
+      svg: flow('Хід: зіграй скільки завгодно карт, потім візьми одну з колоди', [
+        { t: 'Грай карти', s: 'скільки хочеш, або жодної' }, { t: 'Тягни карту', s: 'це кінець ходу' }
+      ], 'хід наступного гравця'),
+      caption: 'Спершу граєш, потім тягнеш. Карта з колоди завжди завершує хід, і саме вона може виявитися вибуховим кошеням.'
+    };
+  }
+
+  function ekSetup(spec) {
+    var n = (spec && spec.n) || 4, out = '';
+    out += txt(84, 16, 'гравців: ' + n, { size: 11.5, bold: true }) + txt(256, 16, 'кошенят: ' + (n - 1), { size: 11.5, bold: true });
+    for (var i = 0; i < n; i++) out += pawn(84 - (n - 1) * 13 + i * 26, 62, ['#d8412f', '#2463c9', '#e9a400', '#7a3fb8', '#1f2a2e'][i], 1.1);
+    out += arrow(160, 46, 188, 46, { head: 6 });
+    for (var k = 0; k < n - 1; k++) out += bombCat(256 - (n - 2) * 17 + k * 34 - 4, 48, 10);
+    out += txt(170, 92, 'у кожного на руці 7 карт і 1 знешкодження', { size: 10.5, opacity: 0.75 });
+    return {
+      svg: svg(340, 100, 'Вибухових кошенят у колоді на одне менше, ніж гравців', out),
+      caption: 'Кошенят у колоді завжди на одне менше, ніж гравців. Тому рано чи пізно вибухнуть усі, крім одного.'
+    };
+  }
+
+  function ekDefuse() {
+    var out = ekCard(20, 18, KIN.dark) + bombCat(42, 58, 11);
+    out += txt(88, 58, '+', { size: 18, bold: true });
+    out += ekCard(106, 18, GREEN) + path('M120 56 l7 8 l12 -16', { stroke: GREEN, sw: 3.5 });
+    out += arrow(170, 52, 204, 52, { head: 7 });
+    for (var i = 4; i >= 0; i--) out += rect(224 + i * 3, 30 - i * 2.5, 52, 64, { rx: 6, fill: i ? '#b3362a' : RED, stroke: CARD, sw: 1.2 });
+    out += rect(214, 58, 62, 6, { rx: 2, fill: KIN.dark, stroke: CARD, sw: 1 });
+    out += txt(45, 104, 'кошеня', { size: 10.5, opacity: 0.75 }) + txt(131, 104, 'знешкодження', { size: 10.5, opacity: 0.75 }) + txt(262, 112, 'назад у колоду, будь-де', { size: 10.5, opacity: 0.75 });
+    return {
+      svg: svg(340, 120, 'Знешкоджене кошеня потай повертається в будь-яке місце колоди', out),
+      caption: 'Знешкодив? Карту знешкодження у скид, а кошеня потай поклади в колоду куди захочеш: наверх, на дно чи рівно під карту сусіда.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
     'catan-cover': catanCover, 'wing-cover': wingCover, 'mars-cover': marsCover,
     'gh-cover': ghCover, 'rl-cover': rlCover, 'st-cover': stCover,
-    'dune-cover': duneCover, 'ah-cover': ahCover, 'pan-cover': panCover, 'lotr-cover': lotrCover
+    'dune-cover': duneCover, 'ah-cover': ahCover, 'pan-cover': panCover, 'lotr-cover': lotrCover, 'kin-cover': kinCover, 'mk-cover': mkCover, 'ek-cover': ekCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -1011,7 +1215,10 @@
     'dune-combat': duneCombat, 'dune-round': duneRound, 'dune-turn': duneTurn, 'dune-card': duneCard,
     'ah-test': ahTest, 'ah-round': ahRound, 'ah-decks': ahDecks,
     'pan-turn': panTurn, 'pan-setup': panSetup, 'pan-outbreak': panOutbreak, 'pan-epidemic': panEpidemic,
-    'lotr-turn': lotrTurn, 'lotr-hope': lotrHope, 'lotr-search': lotrSearch, 'lotr-skies': lotrSkies, 'lotr-shadow': lotrShadow
+    'lotr-turn': lotrTurn, 'lotr-hope': lotrHope, 'lotr-search': lotrSearch, 'lotr-skies': lotrSkies, 'lotr-shadow': lotrShadow,
+    'kin-field': kinField, 'kin-card': kinCard, 'kin-attempt': kinAttempt, 'kin-steps': kinSteps,
+    'mk-turn': mkTurn, 'mk-fight': mkFight, 'mk-gear': mkGear,
+    'ek-turn': ekTurn, 'ek-setup': ekSetup, 'ek-defuse': ekDefuse
   };
 
   SG.hasVisual = function (spec) {
