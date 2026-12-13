@@ -195,7 +195,7 @@
   }
 
   function viewHome() {
-    document.title = 'Сідай і грай';
+    document.title = 'Сідай і грай: правила настільних ігор покроково, без читання книги правил';
     app.innerHTML =
       '<div class="page">' +
       '<header class="top"><span class="brand">' + pawn('#ffc93c') + 'Сідай і грай</span></header>' +
@@ -243,6 +243,7 @@
   function footer() {
     return '<footer class="foot">' +
       '<p class="foot-ask">Не знайшли своєї гри? <a href="' + esc(ASK_HREF) + '">Напишіть, яку додати</a></p>' +
+      '<p class="foot-ask"><a href="igry/">Усі ігри списком</a></p>' +
       '<p>Неофіційний посібник від гравців для гравців. Назви ігор належать їхнім видавцям, правила переказано своїми словами. У спірній ситуації останнє слово за книгою правил із коробки.</p>' +
       '</footer>';
   }

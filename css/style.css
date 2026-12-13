@@ -210,6 +210,9 @@ button, input { font: inherit; color: inherit; }
 .rows dt { font-weight: 600; }
 .rows dd { margin: 0; }
 .sheet-parts { grid-column: 1 / -1; }
+.seo-list li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.seo-list a { color: inherit; }
+.panel > p + .cta { margin-top: 16px; }
 .parts-note { color: var(--muted, #5b6b66); margin: 0 0 8px; font-size: 15px; }
 .parts-link { display: block; width: 100%; margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; background: none; font: inherit; font-size: 14px; color: inherit; text-align: left; cursor: pointer; }
 .parts-link:hover, .parts-link:focus-visible { border-style: solid; }
