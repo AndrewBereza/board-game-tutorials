@@ -209,6 +209,10 @@ button, input { font: inherit; color: inherit; }
 .rows > div { display: grid; grid-template-columns: minmax(110px, 36%) 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .rows dt { font-weight: 600; }
 .rows dd { margin: 0; }
+.sheet-parts { grid-column: 1 / -1; }
+.parts-note { color: var(--muted, #5b6b66); margin: 0 0 8px; font-size: 15px; }
+.parts-link { display: block; width: 100%; margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; background: none; font: inherit; font-size: 14px; color: inherit; text-align: left; cursor: pointer; }
+.parts-link:hover, .parts-link:focus-visible { border-style: solid; }
 .plain { margin: 0; padding: 0; list-style: none; }
 .plain li { padding: 8px 0 8px 18px; border-bottom: 1px solid var(--line); font-size: 15px; position: relative; }
 .plain li::before { content: ''; position: absolute; left: 2px; top: 17px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }

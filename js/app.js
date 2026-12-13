@@ -249,8 +249,18 @@
 
   /* ---------- сторінка: гра ---------- */
 
-  function sheetHtml(game) {
-    return game.sheet.map(function (sec) {
+  // «Що є що в коробці»: як розпізнати компоненти, які згадує ведучий
+  function partsOf(game) { return (SG.parts || {})[game.id] || []; }
+  function partsRows(game) {
+    return '<dl class="rows parts">' + partsOf(game).map(function (r) {
+      return '<div><dt>' + rich(r[0].charAt(0).toUpperCase() + r[0].slice(1)) + '</dt><dd>' + rich(r[1]) + '</dd></div>';
+    }).join('') + '</dl>';
+  }
+
+  function sheetHtml(game, withParts) {
+    var parts = withParts && partsOf(game).length
+      ? '<section class="sheet-sec sheet-parts" id="sheet-parts"><h3>Що є що в коробці</h3>' + partsRows(game) + '</section>' : '';
+    return parts + game.sheet.map(function (sec) {
       var body = '';
       if (sec.rows) {
         body += '<dl class="rows">' + sec.rows.map(function (r) {
@@ -304,6 +314,10 @@
           return '<div><h3>' + esc(g.h) + '</h3><p>' + rich(g.t) + '</p></div>';
         }).join('') + '</div>' +
       '</section>' +
+      (partsOf(game).length
+        ? '<section class="panel" id="' + game.id + '-parts"><h2>Що є що в коробці</h2>' +
+          '<p class="parts-note">Як упізнати компоненти, які називає ведучий.</p>' + partsRows(game) + '</section>'
+        : '') +
       (game.gallery && game.gallery.length
         ? '<section class="panel"><h2>Наочно</h2><div class="gallery">' + game.gallery.map(SG.visual).join('') + '</div></section>'
         : '') +
@@ -432,6 +446,8 @@
           recipes(game, step.recipes) +
           (step.rule ? '<div class="note note-rule"><b>Правило</b>' + paras(step.rule) + '</div>' : '') +
           (step.tip ? '<div class="note note-tip"><b>Порада новачку</b>' + paras(step.tip) + '</div>' : '') +
+          (partsOf(game).length && !st.done && (game.setupChapters || []).indexOf(step.chapter) >= 0
+            ? '<button class="parts-link" type="button" data-act="parts">Не знаєте, який це компонент? Що є що в коробці</button>' : '') +
           (step.more ? '<details class="more"><summary>' + esc(step.more.label || 'Докладніше') + '</summary>' + paras(step.more.text) + '</details>' : '') +
         '</div>' +
       '</article>' +
@@ -442,7 +458,7 @@
       '<dialog class="sheet-dialog" id="sheet-dialog" aria-label="Шпаргалка">' +
         '<div class="sheet-dialog-head"><h2>Шпаргалка: ' + esc(game.title) + '</h2>' +
         '<button type="button" class="dialog-close" data-act="sheet-close" aria-label="Закрити шпаргалку">Закрити</button></div>' +
-        '<div class="sheet">' + sheetHtml(game) + '</div>' +
+        '<div class="sheet">' + sheetHtml(game, true) + '</div>' +
       '</dialog>' +
       '</div>';
   }
@@ -516,6 +532,9 @@
       var d = document.getElementById('sheet-dialog');
       if (d && d.showModal) d.showModal();
       else if (r.game) location.hash = r.game.id + '-sheet';
+    } else if (act === 'parts') {
+      var pd = document.getElementById('sheet-dialog');
+      if (pd) { pd.showModal(); pd.scrollTop = 0; var sh = pd.querySelector('.sheet'); if (sh) sh.scrollTop = 0; }
     } else if (act === 'sheet-close') {
       document.getElementById('sheet-dialog').close();
     } else if (act === 'count' && r.game) {
