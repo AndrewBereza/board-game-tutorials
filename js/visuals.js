@@ -2886,6 +2886,189 @@
     };
   }
 
+  /* ---------- Під Полум'ям Небес ---------- */
+
+  function ufo(x, y, c) { return ell(x, y, 8, 3.4, { fill: c, stroke: CARD, sw: 1 }) + circ(x, y - 3, 3.4, { fill: c, stroke: CARD, sw: 1 }); }
+  function ufsCover() {
+    var out = rect(20, 12, 280, 126, { rx: 8, fill: '#2a2f5a' });
+    out += ell(160, 34, 86, 16, { fill: '#7a5bb5', stroke: CARD, sw: 1.5 }) + ell(160, 28, 34, 11, { fill: '#9a8ad0' });
+    [[70, 66], [126, 84], [176, 62], [232, 92]].forEach(function (q) { out += ufo(q[0], q[1], '#b79aee') + line(q[0], q[1] - 20, q[0], q[1] - 9, { stroke: '#fff', sw: 1, opacity: 0.4, dash: '2 3' }); });
+    [[36, 112, 22], [62, 100, 18], [84, 116, 26], [116, 104, 20], [140, 118, 24], [170, 98, 18], [192, 112, 28], [226, 106, 20], [250, 118, 30]].forEach(function (b) { out += rect(b[0], b[1], b[2], 138 - b[1], { fill: '#1f2a2e' }); });
+    out += pips(266, 60, 24, 5);
+    return svg(320, 150, 'Корабель прибульців над нічним містом, космольоти спускаються', out);
+  }
+  function ufsRound() {
+    return {
+      svg: flow('Раунд: кубики, кімнати, корабель', [
+        { t: 'Фаза кубиків', s: 'кинь і розстав' }, { t: 'Фаза кімнат', s: 'активуй кубики' }, { t: 'Фаза корабля', s: 'корабель нижче' }
+      ], 'новий раунд'),
+      caption: 'Корабель опускається щораунду, тож часу обмаль. Кожен ряд наближає його до ряду з черепом.'
+    };
+  }
+  function ufsColumn() {
+    var out = rect(20, 6, 86, 22, { rx: 5, fill: '#7a5bb5' }) + txt(63, 21, 'корабель', { size: 10, bold: true, fill: '#fff' });
+    out += rect(20, 30, 86, 64, { fill: '#cfd6f2' }) + ufo(63, 46, '#7a5bb5') + arrow(63, 54, 63, 84, { stroke: '#7a5bb5', sw: 2, head: 7 }) + txt(82, 72, '−4', { size: 11, bold: true });
+    out += rect(20, 96, 86, 16, { fill: '#1f2a2e' }) + txt(63, 108, 'місто', { size: 9.5, bold: true, fill: '#fff' });
+    out += rect(20, 114, 86, 32, { rx: 4, fill: '#d9c79a', stroke: INK, sw: 1.2 }) + pips(51, 118, 24, 4);
+    out += txt(120, 21, 'щораунду спускається на ряд', { anchor: 'start', size: 10 }) + txt(120, 60, 'космольоти цієї вертикалі', { anchor: 'start', size: 10 }) + txt(120, 73, 'падають на число кубика', { anchor: 'start', size: 10 });
+    out += txt(120, 108, 'пролетів небо: пошкодження', { anchor: 'start', size: 10 }) + txt(120, 134, 'кімната бази отримує силу 4', { anchor: 'start', size: 10 });
+    return {
+      svg: svg(340, 152, 'Одна вертикаль: корабель, небо, місто й база; кубик 4 опускає космоліт на 4 і живить кімнату', out),
+      caption: 'Один кубик, дві дії: що сильніша кімната, то ближче прибульці до міста. У кожній вертикалі лише один кубик за раунд.'
+    };
+  }
+
+  /* ---------- Цольк'ін ---------- */
+
+  function gear(cx, cy, r, teeth, fill) {
+    var out = '';
+    for (var k = 0; k < teeth; k++) { var a = Math.PI * 2 / teeth * k; out += circ(cx + r * Math.cos(a), cy + r * Math.sin(a), r * 0.13, { fill: fill, stroke: INK, sw: 1 }); }
+    return out + circ(cx, cy, r, { fill: fill, stroke: INK, sw: 1.5 }) + circ(cx, cy, r * 0.28, { fill: CARD, stroke: INK, sw: 1.2 });
+  }
+  function tzCover() {
+    var out = gear(150, 78, 48, 26, '#d9c79a') + gear(66, 50, 22, 10, '#8fbf4d') + gear(238, 48, 22, 10, '#e0a82e') + gear(72, 116, 18, 10, '#b5523b') + gear(244, 112, 20, 10, '#6fa8cf');
+    out += pawn(150, 46, '#d8412f', 0.7) + pawn(186, 100, '#2463c9', 0.7) + pawn(112, 100, '#e9a400', 0.7);
+    return svg(320, 150, 'Велика шестірня календаря, чотири менші шестірні й робітники на них', out);
+  }
+  function tzTurn() {
+    return {
+      svg: options('Хід у «Цольк’іні»', [
+        { t: 'Розмістити', s: 'одного чи кількох,', s2: 'плати кукурудзою' }, { t: 'Повернути', s: 'одного чи кількох,', s2: 'виконай їхні дії' }
+      ]),
+      caption: 'За хід лише одне з двох, і пропустити хід не можна. Наприкінці раунду календар повертається й везе всіх робітників далі.'
+    };
+  }
+  function tzCost() {
+    var out = '', it = [['1-й', '+0'], ['2-й', '+1'], ['3-й', '+2'], ['4-й', '+3'], ['5-й', '+4'], ['6-й', '+5']];
+    it.forEach(function (c, i) {
+      var x = 6 + i * 55.6;
+      out += rect(x, 8, 50, 42, { rx: 7, fill: '#fff', stroke: INK, sw: 1.4 }) + txt(x + 25, 24, c[0], { size: 10, opacity: 0.8 }) + txt(x + 25, 42, c[1], { size: 14, bold: true });
+    });
+    out += txt(170, 70, 'кожен робітник: номер комірки плюс доплата за порядком цього ходу', { size: 9.8, opacity: 0.85 });
+    return {
+      svg: svg(340, 80, 'Доплата кукурудзою за кожного наступного робітника, поставленого за один хід', out),
+      caption: 'Поставити трьох за хід коштує на 3 кукурудзи більше, ніж самі комірки. Шістьох уже на 15.'
+    };
+  }
+
+  /* ---------- Пиво та Хліб ---------- */
+
+  function bbCover() {
+    var out = rect(60, 54, 56, 76, { rx: 6, fill: '#e2ae00', stroke: INK, sw: 1.5 }) + path('M116 72 q26 4 0 38', { stroke: INK, sw: 5 }) + path('M56 56 q8 -18 30 -12 q14 -10 34 12 z', { fill: '#fff', stroke: INK, sw: 1.5 }) + line(78, 70, 78, 118, { stroke: '#fff', sw: 3, opacity: 0.6 }) + line(96, 70, 96, 118, { stroke: '#fff', sw: 3, opacity: 0.6 });
+    out += path('M178 130 q-18 -52 44 -58 q62 6 44 58 z', { fill: '#b98a5a', stroke: INK, sw: 1.5 }) + path('M202 86 q8 10 4 22', { stroke: '#8a5a3a', sw: 3 }) + path('M224 80 q8 12 4 26', { stroke: '#8a5a3a', sw: 3 }) + path('M246 86 q6 10 2 22', { stroke: '#8a5a3a', sw: 3 });
+    out += line(150, 30, 150, 60, { sw: 2 }) + path('M150 30 q-10 -10 -4 -20', { stroke: '#8a7a2a', sw: 3 }) + path('M150 38 q10 -8 8 -20', { stroke: '#8a7a2a', sw: 3 }) + path('M150 46 q-12 -6 -12 -18', { stroke: '#8a7a2a', sw: 3 });
+    return svg(320, 150, 'Кухоль пива, буханець хліба й колосок', out);
+  }
+  function bbCard() {
+    return {
+      svg: ladder('Одна картка, три способи її зіграти', [
+        { t: 'Збирання врожаю', s: 'верхня секція: візьми ресурси з полів і річки' },
+        { t: 'Виробництво і продаж', s: 'рецепт: сплати ресурси, переверни картку' },
+        { t: 'Удосконалення', s: 'нижня секція: постійна властивість і прибирання' }
+      ]),
+      caption: 'Щоходу обираєш лише один спосіб. Картка, зіграна на врожай, уже не стане пивом чи хлібом.'
+    };
+  }
+  function bbYears() {
+    return {
+      svg: options('Два види років', [
+        { t: 'Урожайний рік', s: 'поля 7, 8, 6, 6;', s2: 'обмін руками' }, { t: 'Посушливий рік', s: 'поля 5, 4, 4, 4;', s2: 'три обмінні картки' }
+      ]),
+      caption: 'Роки чергуються: 1, 3, 5 урожайні, 2, 4, 6 посушливі. Числа: пшениця, ячмінь, жито, хміль.'
+    };
+  }
+
+  /* ---------- Космобійники ---------- */
+
+  function gtCover() {
+    var t = '#c9ced6', out = '';
+    [[130, 40], [160, 40], [100, 70], [130, 70], [160, 70], [190, 70], [130, 100], [160, 100]].forEach(function (q) { out += rect(q[0], q[1], 30, 30, { fill: t, stroke: INK, sw: 1.3 }); });
+    out += rect(138, 76, 14, 18, { rx: 4, fill: '#2463c9' }) + rect(166, 76, 18, 18, { rx: 3, fill: '#e2ae00' }) + poly([[136, 40], [145, 22], [154, 40]], { fill: '#c8432f', stroke: INK, sw: 1 }) + poly([[166, 40], [175, 22], [184, 40]], { fill: '#c8432f', stroke: INK, sw: 1 });
+    out += poly([[134, 130], [145, 144], [156, 130]], { fill: '#e2702a' }) + poly([[164, 130], [175, 144], [186, 130]], { fill: '#e2702a' });
+    out += circ(52, 44, 12, { fill: '#8a6a5a', stroke: INK, sw: 1.2 }) + circ(266, 106, 16, { fill: '#8a6a5a', stroke: INK, sw: 1.2 }) + circ(260, 34, 7, { fill: '#8a6a5a', stroke: INK, sw: 1 }) + circ(48, 116, 6, { fill: '#8a6a5a', stroke: INK, sw: 1 });
+    return svg(320, 150, 'Корабель, складений із квадратних плиток, серед метеоритів', out);
+  }
+  function tableRows(rows, w1, label, h) {
+    var out = '';
+    rows.forEach(function (r, i) {
+      var y = 4 + i * 24;
+      out += rect(4, y, 332, 20, { rx: 5, fill: '#fff', stroke: INK, sw: 1.1 }) + txt(12, y + 14, r[0], { anchor: 'start', size: 10.5, bold: true });
+      if (typeof r[1] === 'boolean') out += mark(r[1], 322, y + 10);
+      else out += txt(330, y + 14, r[1], { anchor: 'end', size: 10 });
+    });
+    return svg(340, 8 + rows.length * 24, label, out);
+  }
+  function gtConnect() {
+    return {
+      svg: tableRows([['одна труба до однієї труби', true], ['дві труби до двох труб', true], ['універсальний до будь-якого з’єднувача', true], ['одна труба до двох труб', false], ['з’єднувач до пустої сторони', false]], 0, 'Які з’єднувачі стикуються'),
+      caption: 'Дві пусті сторони можуть торкатися. Непідключені з’єднувачі назовні дозволені, але метеорит і зоряний пил за них покарають.'
+    };
+  }
+  function gtThreat() {
+    return {
+      svg: tableRows([['Малий метеорит', 'рівна сторона або щит'], ['Великий метеорит', 'лише гармата в цій колонці'], ['Легкий постріл', 'лише щит'], ['Важкий постріл', 'нічим не зупинити']], 0, 'Чим зупинити кожну загрозу'),
+      caption: 'Щит щоразу коштує батарейку. Знищена деталь зникає разом з усім, що трималося лише на ній.'
+    };
+  }
+
+  /* ---------- Плюшеві історії ---------- */
+
+  function sfCover() {
+    var b = '#b98a5a', out = circ(132, 46, 14, { fill: b, stroke: INK, sw: 1.2 }) + circ(188, 46, 14, { fill: b, stroke: INK, sw: 1.2 }) + circ(160, 72, 36, { fill: b, stroke: INK, sw: 1.5 }) + ell(160, 122, 34, 22, { fill: b, stroke: INK, sw: 1.5 });
+    out += ell(160, 84, 15, 11, { fill: '#e0c98a' }) + circ(147, 66, 4, { fill: '#1f2a2e' }) + circ(173, 66, 4, { fill: '#1f2a2e' }) + ell(160, 80, 5, 3.5, { fill: '#1f2a2e' }) + path('M152 90 q8 6 16 0', { stroke: '#1f2a2e', sw: 1.5 });
+    out += circ(160, 122, 7, { fill: '#c8432f', stroke: INK, sw: 1 }) + circ(157.5, 120, 1.2, { fill: '#fff' }) + circ(162.5, 120, 1.2, { fill: '#fff' }) + circ(157.5, 124.5, 1.2, { fill: '#fff' }) + circ(162.5, 124.5, 1.2, { fill: '#fff' });
+    out += die(58, 92, 26, '#c8432f') + die(82, 60, 22, '#3f9a4f') + die(236, 94, 26, '#e2ae00') + die(248, 58, 22, '#7a5bb5');
+    return svg(320, 150, 'Плюшевий ведмедик із ґудзиком і кольорові кубики', out);
+  }
+  function sfTurn() {
+    return {
+      svg: ladder('Хід у «Плюшевих історіях»', [
+        { t: 'Витягни 5 кубиків', s: 'з мішечка, навмання' },
+        { t: 'Набивка', s: 'кинь білі: не менше за твою набивку дає +1' },
+        { t: 'Загроза', s: 'чорні кубики на трек загрози' },
+        { t: 'Дії', s: 'кольоровими кубиками, скільки завгодно' },
+        { t: 'Скинь кубики', s: 'усі, що лишилися' },
+        { t: 'Перевір загрозу', s: 'хід страховиськ або сплеск загрози' }
+      ]),
+      caption: 'Останній крок легко забути. Порівнюйте чорні кубики з кількістю страховиськ, а якщо їх немає, з кількістю персонажів.'
+    };
+  }
+  function sfDice() {
+    var out = '', rows = [['#c8432f', 'Червоний', 'рукопашна атака'], ['#3f9a4f', 'Зелений', 'далекобійна атака'], ['#e2ae00', 'Жовтий', 'пошук предметів'], ['#2f6fc4', 'Синій', 'лише сині перевірки'], ['#7a5bb5', 'Фіолетовий', 'заміняє будь-який колір'], ['#fff', 'Білий', 'набивка'], ['#1f2a2e', 'Чорний', 'загроза']];
+    rows.forEach(function (r, i) {
+      var y = 4 + i * 21;
+      out += rect(4, y, 332, 18, { rx: 5, fill: '#fff', stroke: INK, sw: 1 }) + rect(10, y + 3, 12, 12, { rx: 2.5, fill: r[0], stroke: INK, sw: 1 }) + txt(30, y + 13, r[1], { anchor: 'start', size: 10.5, bold: true }) + txt(330, y + 13, r[2], { anchor: 'end', size: 10 });
+    });
+    return {
+      svg: svg(340, 155, 'Сім кольорів кубиків і що вміє кожен', out),
+      caption: 'Будь-яким кольоровим кубиком можна ходити, зберегти його на захист або підбадьорити друга.'
+    };
+  }
+
+  /* ---------- Зграя ---------- */
+
+  function wvCover() {
+    var out = circ(236, 44, 26, { fill: '#f4ead2', stroke: INK, sw: 1.2 }) + circ(226, 38, 4, { fill: '#d9c79a' }) + circ(244, 52, 5, { fill: '#d9c79a' });
+    out += hex(60, 110, 26, { fill: '#8fbf4d', stroke: CARD, sw: 2 }) + hex(105, 110, 26, { fill: '#2f7d4a', stroke: CARD, sw: 2 }) + hex(82.5, 71, 26, { fill: '#e0c98a', stroke: CARD, sw: 2 }) + hex(127.5, 71, 26, { fill: '#9a948a', stroke: CARD, sw: 2 });
+    out += path('M168 134 l6 -40 l-10 -18 l18 6 l10 -30 l10 26 l22 16 l-18 6 l-6 34 z', { fill: '#5c6470', stroke: INK, sw: 1.5 }) + circ(196, 76, 2, { fill: '#fff' });
+    out += pawn(82, 76, '#d8412f', 0.7) + pawn(106, 116, '#2463c9', 0.7);
+    return svg(320, 150, 'Вовк виє на місяць над гексами різних місцевостей', out);
+  }
+  function wvActions() {
+    return {
+      svg: tableRows([['Переміщення', '1 тайл'], ['Створення сховища', '2 тайли'], ['Покращення до лігва', '2 тайли'], ['Виття', '2 тайли'], ['Домінування', '3 тайли'], ['Полювання', 'безплатно, саме']], 0, 'Дії та скільки тайлів місцевості вони коштують'),
+      caption: 'Тайли мають збігатися з місцевістю гекса-цілі. Заплатив: переверни, на звороті інша місцевість.'
+    };
+  }
+  function wvMoon() {
+    return {
+      svg: flow('Три фази місяця: три підрахунки регіонів', [
+        { t: 'Молодик', s: 'підрахунок 1' }, { t: 'Чверть місяця', s: 'підрахунок 2' }, { t: 'Повний місяць', s: 'третій і кінець' }
+      ]),
+      caption: 'Планшет місяця заповнюють вовки-одинаки, підкорені фігури та сховища, що стали лігвами. Що активніша гра, то швидше вона закінчиться.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -2899,7 +3082,8 @@
     'und-cover': undCover, 'es-cover': esCover, 'wc-cover': wcCover, 'or-cover': orCover, 'fin-cover': finCover, 'gah-cover': gahCover,
     'ra-cover': raCover, 'eg-cover': egCover, 'rs-cover': rsCover, 'pal-cover': palCover, 'rc-cover': rcCover, 'orl-cover': orlCover,
     'iot-cover': iotCover, 'yk-cover': ykCover, 'mz-cover': mzCover, 'kem-cover': kemCover, 'ankh-cover': ankhCover, 'cam-cover': camCover,
-    'sw-cover': swCover, 'si-cover': siCover, 'ist-cover': istCover, 'hw-cover': hwCover
+    'sw-cover': swCover, 'si-cover': siCover, 'ist-cover': istCover, 'hw-cover': hwCover,
+    'ufs-cover': ufsCover, 'tz-cover': tzCover, 'bb-cover': bbCover, 'gt-cover': gtCover, 'sf-cover': sfCover, 'wv-cover': wvCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -2934,7 +3118,9 @@
     'iot-turn': iotTurn, 'iot-load': iotLoad, 'yk-turn': ykTurn, 'yk-power': ykPower, 'mz-round': mzRound, 'mz-kill': mzKill,
     'kem-board': kemBoard, 'kem-battle': kemBattle, 'ankh-turn': ankhTurn, 'ankh-battle': ankhBattle, 'cam-turn': camTurn, 'cam-shoot': camShoot,
     'sw-cost': swCost, 'sw-turn': swTurn, 'si-round': siRound, 'si-invaders': siInvaders, 'ist-turn': istTurn, 'ist-grid': istGrid,
-    'hw-year': hwYear, 'hw-attack': hwAttack
+    'hw-year': hwYear, 'hw-attack': hwAttack, 'ufs-round': ufsRound, 'ufs-column': ufsColumn,
+    'tz-turn': tzTurn, 'tz-cost': tzCost, 'bb-card': bbCard, 'bb-years': bbYears, 'gt-connect': gtConnect, 'gt-threat': gtThreat,
+    'sf-turn': sfTurn, 'sf-dice': sfDice, 'wv-actions': wvActions, 'wv-moon': wvMoon
   };
 
   SG.hasVisual = function (spec) {
