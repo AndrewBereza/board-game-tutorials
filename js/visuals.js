@@ -2382,6 +2382,186 @@
     };
   }
 
+  /* ---------- Ра ---------- */
+
+  function raCover() {
+    var out = circ(160, 62, 30, { fill: '#e2ae00', stroke: INK, sw: 1.5 });
+    for (var k = 0; k < 12; k++) { var a = Math.PI / 6 * k; out += line(160 + 37 * Math.cos(a), 62 + 37 * Math.sin(a), 160 + 47 * Math.cos(a), 62 + 47 * Math.sin(a), { stroke: '#e2ae00', sw: 3 }); }
+    out += txt(160, 70, '13', { size: 22, bold: true });
+    out += poly([[20, 134], [66, 70], [112, 134]], { fill: '#d9c79a', stroke: INK, sw: 1.2 }) + line(66, 70, 78, 134, { sw: 1, opacity: 0.4 });
+    out += path('M214 116 q40 22 84 0 l-8 14 h-68 z', { fill: '#b5523b', stroke: INK, sw: 1.2 }) + line(256, 86, 256, 122, { sw: 2 }) + poly([[256, 88], [282, 104], [256, 108]], { fill: '#fff', stroke: INK, sw: 1.2 });
+    return svg(320, 150, 'Сонячний диск із числом, піраміда й сонячний човен', out);
+  }
+  function raTurn() {
+    return {
+      svg: options('Три дії на вибір', [
+        { t: 'Взяти плитку', s: 'з мішечка на трек' }, { t: 'Закликати Ра', s: 'почати аукціон' }, { t: 'Плитка Бога', s: 'забрати з треку', s2: 'одну плитку' }
+      ]),
+      caption: 'За хід рівно одна дія. Плитка Ра з мішечка сама починає аукціон і наближає кінець епохи.'
+    };
+  }
+  function raBoard() {
+    var out = rect(6, 6, 160, 100, { rx: 9, fill: GREEN, fo: 0.1, stroke: GREEN, sw: 1.5 }) + rect(174, 6, 160, 100, { rx: 9, fill: RED, fo: 0.1, stroke: RED, sw: 1.5 });
+    out += txt(86, 24, 'лишається до кінця гри', { size: 10.5, bold: true }) + txt(254, 24, 'зникає після епохи', { size: 10.5, bold: true });
+    ['Монументи', 'Фараони', 'Ніл'].forEach(function (t, i) { out += txt(86, 46 + i * 18, t, { size: 11.5 }); });
+    ['Бог', 'Золото', 'Цивілізація', 'Повінь'].forEach(function (t, i) { out += txt(254, 44 + i * 16, t, { size: 11.5 }); });
+    return {
+      svg: svg(340, 112, 'Ліворуч від планшета плитки, що лишаються, праворуч ті, що зникають після епохи', out),
+      caption: 'Плитки кладуть із двох боків планшета гравця. Ліві працюють усю гру, праві дають очки один раз і скидаються.'
+    };
+  }
+
+  /* ---------- El Grande ---------- */
+
+  function cube(x, y, c) { return rect(x, y, 9, 9, { rx: 1.5, fill: c, stroke: CARD, sw: 1 }); }
+  function egCover() {
+    var out = poly([[24, 60], [96, 30], [140, 66], [112, 122], [40, 116]], { fill: '#d9c79a', stroke: CARD, sw: 2 }) + poly([[140, 66], [96, 30], [196, 18], [236, 62], [190, 92]], { fill: '#c9b382', stroke: CARD, sw: 2 }) + poly([[112, 122], [140, 66], [190, 92], [236, 62], [296, 96], [250, 134], [150, 138]], { fill: '#e0d3a8', stroke: CARD, sw: 2 });
+    out += rect(150, 46, 30, 58, { fill: '#3d4a52' });
+    for (var i = 0; i < 3; i++) out += rect(148 + i * 12, 38, 8, 10, { fill: '#3d4a52' });
+    out += rect(160, 82, 10, 22, { rx: 5, fill: '#1f2a2e' });
+    out += cube(52, 70, '#d8412f') + cube(64, 74, '#d8412f') + cube(60, 92, '#2463c9') + cube(84, 96, '#e9a400') + cube(206, 44, '#2463c9') + cube(218, 50, '#2463c9') + cube(200, 60, '#3f9a4f') + cube(236, 104, '#3f9a4f') + cube(250, 98, '#d8412f') + cube(212, 116, '#e9a400') + cube(224, 112, '#e9a400');
+    out += pawn(104, 66, '#e2ae00', 1.1);
+    return svg(320, 150, 'Мапа з трьох регіонів, замок посередині, кабальєро різних кольорів і король', out);
+  }
+  function egRound() {
+    return {
+      svg: ladder('Раунд El Grande', [
+        { t: 'Відкриття карт дій', s: 'по одній з кожної з п’яти колод' },
+        { t: 'Карти сили', s: 'по колу; числа не повторюються' },
+        { t: 'Ходи', s: 'від найбільшої карти сили до найменшої' },
+        { t: 'Завершення раунду', s: 'найменша карта бере маркер першого гравця' }
+      ], 'після 3, 6, 9: підрахунок'),
+      caption: 'У свій хід спершу запрошуєш кабальєро до двору за картою сили, потім береш карту дії.'
+    };
+  }
+  function egFlow() {
+    return {
+      svg: flow('Шлях кабальєро: провінція, двір, поле', [
+        { t: 'Провінція', s: 'загальний запас' }, { t: 'Двір', s: 'твій запас' }, { t: 'Поле', s: 'біля короля' }
+      ]),
+      caption: 'Карта сили переводить кабальєро з провінції у двір, карта дії з двору в регіони поруч із королем або в замок. Із замку вони виходять лише під час підрахунку.'
+    };
+  }
+
+  /* ---------- Вранішнє сонце ---------- */
+
+  function rsCover() {
+    var d = '#1f2a2e', out = circ(160, 70, 46, { fill: '#c8432f' });
+    out += poly([[20, 134], [70, 84], [110, 134]], { fill: '#8d8f98' }) + poly([[214, 134], [258, 78], [302, 134]], { fill: '#8d8f98' }) + poly([[246, 92], [258, 78], [270, 92], [262, 88], [258, 94], [253, 88]], { fill: '#fff' });
+    out += rect(120, 62, 9, 72, { fill: d }) + rect(191, 62, 9, 72, { fill: d }) + rect(112, 78, 96, 7, { fill: d }) + path('M102 60 q58 -14 116 0 l-3 9 q-55 -12 -110 0 z', { fill: d });
+    return svg(320, 150, 'Червоне сонце, ворота торії та гори', out);
+  }
+  function rsSeason() {
+    return {
+      svg: ladder('Пора року', [
+        { t: 'Початок пори року', s: 'плитки битв, карти, сезонний дохід' },
+        { t: 'Чайна церемонія', s: 'альянси на цю пору року' },
+        { t: 'Фаза політики', s: '3 накази, камі, 2 накази, камі, 2 накази, камі' },
+        { t: 'Фаза війни', s: 'битви за номерами жетонів черговості' },
+        { t: 'Кінець пори року', s: 'монети й роніни скидаються' }
+      ]),
+      caption: 'Так минають весна, літо й осінь. Узимку вже не воюють, а лише рахують очки.'
+    };
+  }
+  function rsWar() {
+    return {
+      svg: flow('Воєнні переваги зліва направо', [
+        { t: 'Сеппуку', s: 'ПО і честь' }, { t: 'Полонений', s: 'вкради 1 ПО' }, { t: 'Роніни', s: '+1 сила кожен' }, { t: 'Поети', s: 'ПО за вбитих' }
+      ]),
+      caption: 'Монети за ширмою потай розкладають по чотирьох перевагах. Перед «Поетами імперії» визначають результат битви: найбільша сила забирає плитку.'
+    };
+  }
+
+  /* ---------- Палео ---------- */
+
+  function palCover() {
+    var b = '#8a5a3a', out = ell(186, 84, 58, 36, { fill: b }) + circ(124, 74, 27, { fill: b }) + rect(156, 106, 15, 30, { rx: 4, fill: b }) + rect(212, 106, 15, 30, { rx: 4, fill: b });
+    out += path('M108 86 q-14 24 0 44', { stroke: b, sw: 10 }) + path('M122 94 q-24 14 -36 -8', { stroke: '#fff', sw: 5 }) + circ(118, 66, 3, { fill: '#fff' }) + path('M242 74 q12 4 10 22', { stroke: b, sw: 4 });
+    out += poly([[264, 134], [278, 96], [292, 134]], { fill: '#e2702a' }) + poly([[271, 134], [278, 112], [285, 134]], { fill: '#e2ae00' }) + line(258, 136, 298, 136, { sw: 3 });
+    out += line(34, 136, 70, 38, { sw: 2.5 }) + poly([[70, 38], [62, 50], [74, 52]], { fill: '#9a948a', stroke: INK, sw: 1 });
+    return svg(320, 150, 'Мамонт, спис і вогнище', out);
+  }
+  function palDay() {
+    return {
+      svg: flow('День: обери, відкрийте, розіграйте', [
+        { t: 'Обери карту', s: 'одну з трьох' }, { t: 'Відкрийте', s: 'усі разом' }, { t: 'Розіграйте', s: 'один варіант' }
+      ], 'і знову, доки всі не заснуть'),
+      caption: 'Коли колоди скінчаться в усіх, настає ніч: годуйте людей і виконуйте карти завдань.'
+    };
+  }
+  function palCard() {
+    return {
+      svg: ladder('Як читати дію на карті', [
+        { t: 'Умови', s: 'очки сили, кмітливості чи майстерності племені' },
+        { t: 'Вартість', s: 'скинь карти з колоди або віддай ресурси' },
+        { t: 'Винагорода', s: 'ресурси в табір, люди, сни, винаходи, жетони' }
+      ]),
+      caption: 'Так зліва направо читають дію на синій карті. Замість неї можна допомогти іншому гравцеві або зігнорувати карту.'
+    };
+  }
+
+  /* ---------- Робінзон Крузо ---------- */
+
+  function rcCover() {
+    var out = rect(20, 96, 280, 42, { rx: 8, fill: '#6fa8cf' }) + ell(160, 104, 104, 26, { fill: '#e0c98a' }) + circ(262, 34, 16, { fill: '#e2ae00' });
+    out += path('M112 102 q2 -40 22 -60', { stroke: '#8a5a3a', sw: 6 });
+    ['M134 42 q-26 -14 -46 6', 'M134 42 q26 -16 46 2', 'M134 42 q-10 -24 -32 -24', 'M134 42 q14 -24 36 -22'].forEach(function (d) { out += path(d, { stroke: GREEN, sw: 6 }); });
+    out += poly([[172, 104], [200, 62], [228, 104]], { fill: '#b98a5a', stroke: INK, sw: 1.5 }) + poly([[194, 104], [200, 84], [206, 104]], { fill: '#1f2a2e' });
+    out += poly([[66, 106], [74, 86], [82, 106]], { fill: '#e2702a' }) + line(60, 108, 88, 108, { sw: 3 });
+    return svg(320, 150, 'Острів із пальмою, куренем і вогнищем посеред моря', out);
+  }
+  function rcRound() {
+    return {
+      svg: ladder('Шість фаз раунду', [
+        { t: 'Події', s: 'карта події; у першому раунді пропускається' },
+        { t: 'Моральний дух', s: 'перший гравець бере або скидає жетони рішучості' },
+        { t: 'Видобуток', s: 'по ресурсу з кожного джерела плитки табору' },
+        { t: 'Дії', s: 'сплануйте разом, розставте всі фішки, розіграйте' },
+        { t: 'Погода', s: 'кубики погоди; хмари забирають дерево та їжу' },
+        { t: 'Ніч', s: 'їжа кожному; без укриття поранення' }
+      ]),
+      caption: 'У першому сценарії дванадцять раундів. Жетон першого гравця щоночі переходить ліворуч.'
+    };
+  }
+  function rcPawns() {
+    return {
+      svg: options('Одна фішка або дві', [
+        { t: 'Одна фішка', s: 'кидай три кубики:', s2: 'поранення, успіх, пригода' }, { t: 'Дві фішки', s: 'гарантований успіх,', s2: 'кубики не кидаються' }
+      ]),
+      caption: 'Провал з однією фішкою все одно дає 2 жетони рішучості. Далекі клітинки вимагають по додатковій фішці за кожну плитку відстані.'
+    };
+  }
+
+  /* ---------- Орлеан ---------- */
+
+  function orlCover() {
+    var out = path('M118 62 q42 -16 84 0 q30 52 0 76 q-42 12 -84 0 q-30 -24 0 -76 z', { fill: '#b98a5a', stroke: INK, sw: 1.5 }) + path('M124 62 q-6 -22 10 -30 q26 10 52 0 q16 8 10 30 z', { fill: '#a87a4a', stroke: INK, sw: 1.5 }) + line(122, 62, 198, 62, { stroke: '#7a2f2a', sw: 5 });
+    var c = ['#3f9a4f', '#2f6fc4', '#8a5a3a', '#1f2a2e', '#c8432f', '#9a9a9a', '#e2ae00'], pos = [[60, 52], [82, 92], [48, 118], [246, 44], [270, 84], [240, 116], [284, 124]];
+    pos.forEach(function (q, i) { out += circ(q[0], q[1], 13, { fill: c[i], stroke: CARD, sw: 2 }); });
+    return svg(320, 150, 'Мішечок і сім круглих жетонів послідовників', out);
+  }
+  function orlCycle() {
+    return {
+      svg: flow('Мішечок, ринок, зони дій', [
+        { t: 'Мішечок', s: 'тягни навмання' }, { t: 'Ринок', s: 'до 8 жетонів' }, { t: 'Зони дій', s: 'заповни місце' }
+      ], 'використані послідовники повертаються в мішечок'),
+      caption: 'Скільки жетонів тягнути, показує твій маркер на треку лицарів: спершу 4. Невикористані лишаються на ринку й займають місце.'
+    };
+  }
+  function orlPlaces() {
+    var out = '', rows = [['Ферма', 'човняр, ремісник', 'фермер'], ['Село', 'фермер, човняр, ремісник', 'один із трьох'], ['Університет', 'фермер, ремісник, торговець', 'учений'], ['Замок', 'фермер, човняр, торговець', 'лицар'], ['Монастир', 'учений, торговець', 'чернець'],
+      ['Корабель', 'фермер, човняр, лицар', 'рух водою'], ['Бричка', 'фермер, торговець, лицар', 'рух суходолом'], ['Дім гільдії', 'фермер, ремісник, лицар', 'торговий пост'], ['Скрипторій', 'лицар, учений', '1 очко розвитку']];
+    rows.forEach(function (r, i) {
+      var y = 4 + i * 20;
+      out += rect(4, y, 332, 17, { rx: 4, fill: '#fff', stroke: INK, sw: 1 });
+      out += txt(10, y + 12.5, r[0], { anchor: 'start', size: 10, bold: true }) + txt(166, y + 12.5, r[1], { size: 9.2, opacity: 0.85 }) + arrow(240, y + 8.5, 253, y + 8.5, { head: 4, sw: 1.3 }) + txt(331, y + 12.5, r[2], { anchor: 'end', size: 9.6, bold: true });
+    });
+    return {
+      svg: svg(340, 186, 'Дев’ять місць планшета: кого треба покласти й що це дає', out),
+      caption: 'Місце спрацьовує, коли заповнено всі його комірки. Чернець заміняє будь-кого з цих персонажів.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -2392,7 +2572,8 @@
     'cats-cover': catsCover, 'ev-cover': evCover, 'dr-cover': drCover, 'kh-cover': khCover, 'an-cover': anCover, 'ar-cover': arCover,
     'ft-cover': ftCover, 'earth-cover': earthCover, 'tav-cover': tavCover, 'eh-cover': ehCover, 'sc-cover': scCover, 'beast-cover': beastCover,
     'sa-cover': saCover, 'ard-cover': ardCover, 'heat-cover': heatCover, 'khora-cover': khoraCover, 'seti-cover': setiCover, 'zc-cover': zcCover,
-    'und-cover': undCover, 'es-cover': esCover, 'wc-cover': wcCover, 'or-cover': orCover, 'fin-cover': finCover, 'gah-cover': gahCover
+    'und-cover': undCover, 'es-cover': esCover, 'wc-cover': wcCover, 'or-cover': orCover, 'fin-cover': finCover, 'gah-cover': gahCover,
+    'ra-cover': raCover, 'eg-cover': egCover, 'rs-cover': rsCover, 'pal-cover': palCover, 'rc-cover': rcCover, 'orl-cover': orlCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -2421,7 +2602,9 @@
     'ard-turn': ardTurn, 'ard-spirits': ardSpirits, 'heat-round': heatRound, 'heat-cycle': heatCycle, 'khora-round': khoraRound, 'khora-dice': khoraDice,
     'seti-main': setiMain, 'seti-pass': setiPass, 'zc-round': zcRound, 'zc-targets': zcTargets,
     'und-cycle': undCycle, 'und-attack': undAttack, 'es-turn': esTurn, 'es-roll': esRoll, 'wc-bridge': wcBridge, 'wc-turn': wcTurn,
-    'or-turn': orTurn, 'or-skill': orSkill, 'fin-dive': finDive, 'fin-grow': finGrow, 'gah-dice': gahDice, 'gah-guest': gahGuest
+    'or-turn': orTurn, 'or-skill': orSkill, 'fin-dive': finDive, 'fin-grow': finGrow, 'gah-dice': gahDice, 'gah-guest': gahGuest,
+    'ra-turn': raTurn, 'ra-board': raBoard, 'eg-round': egRound, 'eg-flow': egFlow, 'rs-season': rsSeason, 'rs-war': rsWar,
+    'pal-day': palDay, 'pal-card': palCard, 'rc-round': rcRound, 'rc-pawns': rcPawns, 'orl-cycle': orlCycle, 'orl-places': orlPlaces
   };
 
   SG.hasVisual = function (spec) {
