@@ -2562,6 +2562,200 @@
     };
   }
 
+  /* ---------- Острів Залізниць ---------- */
+
+  function wheel(x, y) { return circ(x, y, 8, { fill: '#1f2a2e', stroke: CARD, sw: 1.5 }) + circ(x, y, 2.5, { fill: CARD }); }
+  function iotCover() {
+    var out = line(16, 122, 304, 122, { sw: 3 });
+    out += rect(34, 72, 74, 38, { rx: 5, fill: '#c8432f', stroke: INK, sw: 1.5 }) + rect(80, 50, 28, 26, { rx: 3, fill: '#c8432f', stroke: INK, sw: 1.5 }) + rect(86, 56, 16, 12, { rx: 2, fill: '#fff' }) + rect(46, 54, 12, 18, { fill: '#1f2a2e' });
+    out += circ(52, 40, 7, { fill: '#9a9a9a', opacity: 0.7 }) + circ(64, 28, 9, { fill: '#9a9a9a', opacity: 0.5 }) + circ(80, 18, 6, { fill: '#9a9a9a', opacity: 0.35 });
+    out += rect(122, 78, 64, 32, { rx: 4, fill: '#2f6fc4', stroke: INK, sw: 1.5 }) + rect(200, 78, 64, 32, { rx: 4, fill: '#e2ae00', stroke: INK, sw: 1.5 }) + line(108, 100, 122, 100, { sw: 3 }) + line(186, 100, 200, 100, { sw: 3 });
+    out += rect(132, 86, 12, 10, { fill: '#fff' }) + rect(148, 86, 12, 10, { fill: '#fff' }) + rect(164, 86, 12, 10, { fill: '#fff' }) + rect(212, 66, 18, 12, { fill: '#8a5a3a', stroke: INK, sw: 1 }) + rect(234, 66, 18, 12, { fill: '#8a5a3a', stroke: INK, sw: 1 });
+    [48, 72, 96, 138, 170, 216, 248].forEach(function (x) { out += wheel(x, 114); });
+    return svg(320, 150, 'Локомотив із пасажирським і вантажним вагонами на колії', out);
+  }
+  function iotTurn() {
+    return {
+      svg: ladder('Хід в «Острові Залізниць»', [
+        { t: 'Дві дії', s: 'Набір, Будівництво, Завантаження, Перевезення' },
+        { t: 'Рука до п’яти', s: 'маєш шість і більше карт: скинь зайві' },
+        { t: 'Ряд до трьох', s: 'доповни відкритий ряд із колоди' },
+        { t: 'Перевір кінець гри', s: 'локомотив прогресу або порожня колода' }
+      ]),
+      caption: 'Дії можна повторювати: наприклад, двічі добрати карту. Бонусні дії з вигоди вагонів додаються понад ці дві.'
+    };
+  }
+  function iotLoad() {
+    return {
+      svg: options('Куди вантажити', [
+        { t: 'Свій вагон', s: 'вантаж для твоїх', s2: 'контрактів, без вигоди' }, { t: 'Чужий вагон', s: 'одразу отримай вигоду,', s2: 'надруковану на вагоні' }
+      ]),
+      caption: 'Вантажити сусідів вигідно: ти береш карти чи бонусні дії вже зараз, а він лише колись довезе цей вантаж.'
+    };
+  }
+
+  /* ---------- Йокогама ---------- */
+
+  function ykCover() {
+    var out = rect(16, 104, 288, 34, { rx: 6, fill: '#6fa8cf' });
+    [[24, 62, 44], [74, 50, 52], [132, 66, 40]].forEach(function (b) { out += rect(b[0], b[1], b[2], 104 - b[1], { fill: '#b5523b', stroke: INK, sw: 1.2 }) + poly([[b[0] - 4, b[1]], [b[0] + b[2] / 2, b[1] - 16], [b[0] + b[2] + 4, b[1]]], { fill: '#3d4a52' }) + rect(b[0] + b[2] / 2 - 6, 86, 12, 18, { fill: '#1f2a2e' }); });
+    out += poly([[190, 100], [296, 100], [280, 122], [204, 122]], { fill: '#1f2a2e' }) + rect(232, 78, 30, 22, { fill: '#fff', stroke: INK, sw: 1.2 }) + rect(240, 58, 10, 20, { fill: '#c8432f' }) + line(214, 100, 214, 56, { sw: 2 }) + poly([[214, 58], [196, 92], [214, 92]], { fill: '#fff', stroke: INK, sw: 1.2 });
+    out += circ(250, 46, 6, { fill: '#9a9a9a', opacity: 0.6 }) + circ(262, 34, 8, { fill: '#9a9a9a', opacity: 0.4 });
+    return svg(320, 150, 'Портові склади та пароплав біля причалу', out);
+  }
+  function ykTurn() {
+    return {
+      svg: ladder('Основна дія в «Йокогамі»', [
+        { t: 'Розташування', s: 'до 3 помічників у різні локації або 2 в одну' },
+        { t: 'Переміщення', s: 'президент іде локаціями зі своїми помічниками' },
+        { t: 'Дія локації', s: 'сила за очками дії, щонайбільше 5' },
+        { t: 'Жетон «5»', s: 'лише з 5 очками дії' },
+        { t: 'Будівля', s: 'з 4 очками дії: крамниця або торговий дім' },
+        { t: 'Повернення', s: 'помічники з цієї локації назад у руку' }
+      ]),
+      caption: 'До й після основної дії можна зробити по одній додатковій: виконати замовлення, закрити досягнення чи послати торгового представника.'
+    };
+  }
+  function ykPower() {
+    var out = '', it = ['помічник', 'президент', 'крамниця', 'торговий дім'];
+    it.forEach(function (t, i) {
+      var x = 6 + i * 84;
+      out += rect(x, 8, 76, 40, { rx: 8, fill: '#fff', stroke: INK, sw: 1.5 }) + txt(x + 38, 24, t, { size: 9.6, bold: true }) + txt(x + 38, 40, '+1 ОД', { size: 10.5, opacity: 0.8 });
+      if (i < 3) out += txt(x + 80, 32, '+', { size: 13, bold: true });
+    });
+    out += txt(170, 70, '4 ОД і більше: можна збудувати крамницю чи торговий дім', { size: 10.2 }) + txt(170, 87, '5 ОД: забери жетон дії «5» цієї локації', { size: 10.2 });
+    return {
+      svg: svg(340, 96, 'Очки дії: по одному за помічника, президента, крамницю й торговий дім', out),
+      caption: 'Рахують лише фігури в локації, де зупинився президент. Понад 5 очок дії не буває.'
+    };
+  }
+
+  /* ---------- Marvel Zombies ---------- */
+
+  function mzCover() {
+    var out = '';
+    [[20, 70, 34], [58, 48, 30], [92, 82, 26], [206, 60, 30], [240, 86, 28], [272, 52, 30]].forEach(function (b) { out += rect(b[0], b[1], b[2], 134 - b[1], { fill: '#8d8f98' }); });
+    out += circ(160, 78, 44, { fill: '#c8432f', stroke: INK, sw: 1.5 }) + circ(160, 78, 33, { fill: '#fff' }) + circ(160, 78, 22, { fill: '#c8432f' }) + circ(160, 78, 12, { fill: '#2463c9' }) + star(160, 78, 10, { fill: '#fff' });
+    out += zed(48, 122, 11) + zed(76, 126, 9, '#9ac46a') + zed(250, 124, 13, '#4f7a3a') + zed(282, 126, 9);
+    return svg(320, 150, 'Круглий щит на тлі міста, внизу зомбі', out);
+  }
+  function mzRound() {
+    return {
+      svg: flow('Раунд: фаза гравців, фаза ворогів, кінець раунду', [
+        { t: 'Фаза гравців', s: 'сила +1, по 3 дії' }, { t: 'Фаза ворогів', s: 'атака, рух, поява' }, { t: 'Кінець раунду', s: 'усі герої живі?' }
+      ], 'новий раунд'),
+      caption: 'Герої діють у будь-якому порядку, який ви оберете. Нові вороги з’являються в кожній точці розміщення.'
+    };
+  }
+  function mzKill() {
+    var out = zed(42, 38, 18, '#4f7a3a') + txt(42, 74, 'бугай', { size: 11, bold: true }) + txt(42, 88, 'витривалість 2', { size: 9.5, opacity: 0.8 });
+    out += txt(150, 30, '1 поранення', { size: 10.5 }) + arrow(204, 26, 232, 26, { head: 6 }) + mark(false, 248, 26) + txt(262, 30, 'вижив', { anchor: 'start', size: 11, bold: true });
+    out += txt(150, 66, '2 поранення разом', { size: 10.5 }) + arrow(204, 62, 232, 62, { head: 6 }) + mark(true, 248, 62) + txt(262, 66, 'знищено', { anchor: 'start', size: 11, bold: true });
+    return {
+      svg: svg(340, 98, 'Бугай із витривалістю 2: одне поранення нічого не дає, два в одній атаці знищують', out),
+      caption: 'Усе або нічого: поранення з різних атак не складаються. Копіть силу, щоб кинути більше кубиків одразу.'
+    };
+  }
+
+  /* ---------- Кемет ---------- */
+
+  function kemCover() {
+    var out = circ(250, 36, 18, { fill: '#e2ae00' }) + poly([[30, 130], [104, 40], [178, 130]], { fill: '#d9c79a', stroke: INK, sw: 1.2 }) + poly([[104, 40], [124, 130], [178, 130]], { fill: '#c9b382' }) + poly([[150, 130], [206, 66], [262, 130]], { fill: '#e0d3a8', stroke: INK, sw: 1.2 });
+    out += line(16, 131, 304, 131, { sw: 2 });
+    out += pawn(48, 130, '#d8412f', 0.75) + pawn(64, 130, '#d8412f', 0.75) + pawn(80, 130, '#d8412f', 0.75) + pawn(258, 130, '#2463c9', 0.75) + pawn(274, 130, '#2463c9', 0.75) + pawn(290, 130, '#2463c9', 0.75);
+    return svg(320, 150, 'Дві піраміди під сонцем і два війська навпроти одне одного', out);
+  }
+  function kemBoard() {
+    var out = '', rows = [[['Воля богів']], [['Переміщення'], ['Наймання']], [['Будівництво'], ['Переміщення'], ['Молитва']], [['Купівля'], ['Купівля'], ['Купівля'], ['Молитва']]];
+    rows.forEach(function (r, ri) {
+      var y = 6 + ri * 27, x0 = 170 - (r.length * 82 - 4) / 2;
+      r.forEach(function (c, ci) {
+        var x = x0 + ci * 82, gold = ri === 0;
+        out += rect(x, y, 78, 22, { rx: 6, fill: gold ? '#e2ae00' : '#fff', fo: gold ? 0.35 : 1, stroke: INK, sw: 1.3 }) + txt(x + 39, y + 15, c[0], { size: 9.4, bold: true });
+      });
+    });
+    out += txt(170, 126, 'до кінця дня: хоч один жетон на кожному з трьох рівнів', { size: 10.2, opacity: 0.85 });
+    return {
+      svg: svg(340, 134, 'Особистий планшет: піраміда з комірок дій на трьох рівнях і золота комірка вгорі', out),
+      caption: 'П’ять жетонів дій на дев’ять комірок. Золота комірка лише для золотого жетона, який дає плитка могутності.'
+    };
+  }
+  function kemBattle() {
+    return {
+      svg: ladder('Битва в «Кеметі»', [
+        { t: 'Бойові карти', s: 'обери дві потай: одну скинь, одну зіграй' },
+        { t: 'Сила', s: 'воїни + карта + плитки + істота; у своєму місті +1' },
+        { t: 'Втрати', s: 'втрати з карти суперника мінус твоя оборона' },
+        { t: 'Нагороди', s: 'нападник переміг: бойове ОС; оборонець: ветеран' },
+        { t: 'Переможений', s: 'відкликання за ОМ або відступ у сусідню зону' }
+      ]),
+      caption: 'Кубиків немає: усе вирішують воїни й карти. Нічия на користь оборонця.'
+    };
+  }
+
+  /* ---------- Анкх ---------- */
+
+  function ankhCover() {
+    var g = '#e2ae00', out = poly([[20, 134], [72, 68], [124, 134]], { fill: '#d9c79a', stroke: INK, sw: 1.2 }) + poly([[212, 134], [258, 78], [304, 134]], { fill: '#e0d3a8', stroke: INK, sw: 1.2 });
+    out += ell(160, 46, 20, 28, { stroke: g, sw: 11 }) + line(160, 74, 160, 136, { stroke: g, sw: 11 }) + line(124, 86, 196, 86, { stroke: g, sw: 11 });
+    out += ell(160, 46, 20, 28, { stroke: INK, sw: 1 }) ;
+    return svg(320, 150, 'Золотий анкх між двома пірамідами', out);
+  }
+  function ankhTurn() {
+    return {
+      svg: ladder('Хід в «Анкху»', [
+        { t: 'Перша дія', s: 'посунь її жетон праворуч і виконай' },
+        { t: 'Подія?', s: 'жетон на останній клітинці: подія, і хід закінчено' },
+        { t: 'Друга дія', s: 'обов’язкова, лише з нижчого треку' },
+        { t: 'Подія?', s: 'перевір так само' }
+      ]),
+      caption: 'Треки дій згори донизу: переміщення, розміщення, послідовники, властивість анкха. Після найнижчої дії другої вже немає.'
+    };
+  }
+  function ankhBattle() {
+    return {
+      svg: ladder('П’ять кроків бою', [
+        { t: 'Карти бою', s: 'оберіть потай і розкрийте одночасно' },
+        { t: 'Побудова монументів', s: 'хто зіграв цю карту й платить 3 послідовників' },
+        { t: 'Навала сарани', s: 'розіграйте, якщо її зіграно' },
+        { t: 'Контроль монументів', s: '1 поклоніння за кожен тип, де в тебе більшість' },
+        { t: 'Завершення бою', s: 'найбільша сила: 1 поклоніння, чужі воїни гинуть' }
+      ]),
+      caption: 'Якщо в території фігурки лише одного гравця, бою немає: це домінування, і він просто забирає поклоніння.'
+    };
+  }
+
+  /* ---------- Камера! Мотор! ---------- */
+
+  function camCover() {
+    var d = '#1f2a2e', out = rect(70, 62, 150, 72, { rx: 5, fill: d });
+    out += poly([[66, 58], [216, 28], [220, 46], [70, 76]], { fill: d });
+    for (var i = 0; i < 4; i++) out += poly([[82 + i * 36, 55], [100 + i * 36, 51.4], [108 + i * 36, 68], [90 + i * 36, 71.6]], { fill: '#fff' });
+    out += line(84, 90, 206, 90, { stroke: '#fff', sw: 1.5 }) + line(84, 108, 206, 108, { stroke: '#fff', sw: 1.5 }) + line(140, 90, 140, 126, { stroke: '#fff', sw: 1.5 });
+    out += pips(238, 74, 30, 5) + pips(262, 104, 30, 2);
+    return svg(320, 150, 'Кінохлопавка та два кубики', out);
+  }
+  function camTurn() {
+    return {
+      svg: ladder('Хід у «Камера! Мотор!»', [
+        { t: 'Карта проблеми', s: 'у ліву комірку ряду; старі зсуваються праворуч' },
+        { t: 'Кинь кубики персоналу', s: 'усі, яких не залишив попередній гравець' },
+        { t: 'Розмісти кубики', s: 'дії на полі, свій планшет, павільйон' },
+        { t: 'Забери кубики', s: 'або залиш частину наступному гравцеві' },
+        { t: 'Час −1', s: 'передай кубики й лічильник ліворуч' }
+      ]),
+      caption: 'Гра спільна: радьтеся, на що витратити кубики. Мовчати треба лише про зміст карт ідей у руці.'
+    };
+  }
+  function camShoot() {
+    return {
+      svg: options('Ціна знімання за коміркою розкадрування', [
+        { t: 'Верхня', s: '4 $', s2: 'час +1' }, { t: 'Середня', s: '3 $' }, { t: 'Нижня', s: '2 $', s2: 'якість −1' }
+      ]),
+      caption: 'Що довше сцена лежить у розкадруванні, то нижче вона сповзає й то дешевшою стає. Знята сцена йде в монтажну.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -2573,7 +2767,8 @@
     'ft-cover': ftCover, 'earth-cover': earthCover, 'tav-cover': tavCover, 'eh-cover': ehCover, 'sc-cover': scCover, 'beast-cover': beastCover,
     'sa-cover': saCover, 'ard-cover': ardCover, 'heat-cover': heatCover, 'khora-cover': khoraCover, 'seti-cover': setiCover, 'zc-cover': zcCover,
     'und-cover': undCover, 'es-cover': esCover, 'wc-cover': wcCover, 'or-cover': orCover, 'fin-cover': finCover, 'gah-cover': gahCover,
-    'ra-cover': raCover, 'eg-cover': egCover, 'rs-cover': rsCover, 'pal-cover': palCover, 'rc-cover': rcCover, 'orl-cover': orlCover
+    'ra-cover': raCover, 'eg-cover': egCover, 'rs-cover': rsCover, 'pal-cover': palCover, 'rc-cover': rcCover, 'orl-cover': orlCover,
+    'iot-cover': iotCover, 'yk-cover': ykCover, 'mz-cover': mzCover, 'kem-cover': kemCover, 'ankh-cover': ankhCover, 'cam-cover': camCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -2604,7 +2799,9 @@
     'und-cycle': undCycle, 'und-attack': undAttack, 'es-turn': esTurn, 'es-roll': esRoll, 'wc-bridge': wcBridge, 'wc-turn': wcTurn,
     'or-turn': orTurn, 'or-skill': orSkill, 'fin-dive': finDive, 'fin-grow': finGrow, 'gah-dice': gahDice, 'gah-guest': gahGuest,
     'ra-turn': raTurn, 'ra-board': raBoard, 'eg-round': egRound, 'eg-flow': egFlow, 'rs-season': rsSeason, 'rs-war': rsWar,
-    'pal-day': palDay, 'pal-card': palCard, 'rc-round': rcRound, 'rc-pawns': rcPawns, 'orl-cycle': orlCycle, 'orl-places': orlPlaces
+    'pal-day': palDay, 'pal-card': palCard, 'rc-round': rcRound, 'rc-pawns': rcPawns, 'orl-cycle': orlCycle, 'orl-places': orlPlaces,
+    'iot-turn': iotTurn, 'iot-load': iotLoad, 'yk-turn': ykTurn, 'yk-power': ykPower, 'mz-round': mzRound, 'mz-kill': mzKill,
+    'kem-board': kemBoard, 'kem-battle': kemBattle, 'ankh-turn': ankhTurn, 'ankh-battle': ankhBattle, 'cam-turn': camTurn, 'cam-shoot': camShoot
   };
 
   SG.hasVisual = function (spec) {
