@@ -3638,6 +3638,188 @@
     };
   }
 
+  /* ---------- Форпост ---------- */
+
+  function setCover() {
+    var w = '#8a5a3a', out = path('M16 134 q140 -26 288 0 z', { fill: '#8fbf4d' });
+    [38, 62, 262, 286].forEach(function (x, i) { out += poly([[x - 12, 116], [x, 70 - (i % 2) * 12], [x + 12, 116]], { fill: '#2f7d4a' }); });
+    for (var i = 0; i < 9; i++) out += rect(98 + i * 14, 72, 12, 52, { rx: 2, fill: w, stroke: INK, sw: 1 }) + poly([[98 + i * 14, 72], [104 + i * 14, 62], [110 + i * 14, 72]], { fill: w, stroke: INK, sw: 1 });
+    out += rect(146, 94, 28, 30, { fill: '#5a3a22', stroke: INK, sw: 1.2 }) + rect(152, 34, 16, 30, { fill: w, stroke: INK, sw: 1.2 }) + poly([[148, 34], [160, 20], [172, 34]], { fill: '#c8432f', stroke: INK, sw: 1.2 });
+    out += pawn(124, 134, '#2463c9', 0.7) + pawn(196, 134, '#e9a400', 0.7);
+    return svg(320, 150, 'Дерев’яний частокіл із воротами й вежею серед лісу, перед ним поселенці', out);
+  }
+  function setTurn() {
+    return {
+      svg: ladder('Раунд у «Форпості»', [
+        { t: 'Хід', s: 'одна дія поселенцями та/або один герой' },
+        { t: 'Пас', s: 'ресурси геть, поселенці назад, артефакт' },
+        { t: 'Кінець раунду', s: 'новий герой, свіжий ринок будівель' }
+      ], 'шість раундів'),
+      caption: 'Ходите по колу, доки всі не спасують. Хто спасував першим, наступного раунду починає.'
+    };
+  }
+  function setActions() {
+    return {
+      svg: tableRows([['Звести будівлю', '1 поселенець + ресурс'], ['Дослідити територію', '1, 2 або 3 за регіоном'], ['Вполювати монстра', 'від 1 до 4 за кольором'], ['Фортифікація', '1 поселенець'], ['Активувати регіон', '1, раз за раунд'], ['Активувати вулицю', '1, раз за раунд']], 0, 'Дії та скільки поселенців вони коштують'),
+      caption: 'Базових поселенців шість на раунд. Додаткові, яких дають герої, одноразові.'
+    };
+  }
+
+  /* ---------- Петля ---------- */
+  function loopCover() {
+    var out = '', cols = ['#8fbf4d', '#e0a82e', '#c8432f', '#2463c9', '#7a4aa0', '#2f9d8a', '#e2702a'];
+    for (var i = 0; i < 7; i++) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / 7, x = 160 + 100 * Math.cos(a), y = 76 + 52 * Math.sin(a);
+      out += rect(x - 22, y - 15, 44, 30, { rx: 7, fill: cols[i], stroke: INK, sw: 1.3 });
+      if (i === 2 || i === 5) out += cube(x - 12, y - 6, '#fff', 9) + cube(x + 2, y - 6, '#fff', 9);
+    }
+    out += ell(160, 76, 62, 26, { stroke: INK, sw: 1.4, dash: '5 4', opacity: 0.6 }) + arrow(214, 90, 204, 95, { head: 7 });
+    out += circ(160, 76, 20, { fill: '#3a3a4a', stroke: INK, sw: 1.5 }) + circ(160, 76, 11, { fill: '#7fd0e8' }) + circ(160, 76, 4, { fill: '#fff' });
+    out += pawn(64, 142, '#2463c9', 0.7) + pawn(256, 142, '#e9a400', 0.7);
+    return svg(320, 150, 'Сім епох колом, у центрі машина часу, навколо агенти', out);
+  }
+  function loopTurn() {
+    return {
+      svg: ladder('Хід агента в «Петлі»', [
+        { t: 'Доктор Хиба', s: 'клон, новий артефакт, розриви в одній епосі' },
+        { t: 'Дії', s: 'рух, карти, ПЕТЛІ, місії: скільки завгодно' },
+        { t: 'Нова карта', s: 'за бажанням: одна з твоєї епохи' },
+        { t: 'Архівація', s: 'диверсія твоєї епохи, якщо досить кубиків' },
+        { t: 'Кінець ходу', s: 'скинь руку, усі добирають до 3 карт' }
+      ], 'наступний агент'),
+      caption: 'Щоб перемогти, заархівуйте разом чотири плитки диверсій. Четвертий розрив в епосі це вихор.'
+    };
+  }
+  function loopCost() {
+    return {
+      svg: flow('Скільки енергії коштує ПЕТЛЯ', [{ t: 'Перша ПЕТЛЯ', s: '1 енергія' }, { t: 'Друга', s: '2 енергії' }, { t: 'Третя', s: '3 енергії' }]),
+      caption: 'ПЕТЛЯ знову готує всі зіграні карти одного виміру. Енергію беруть лише з епохи, де стоїш.'
+    };
+  }
+
+  /* ---------- Цивілізація. Новий світанок ---------- */
+  function civCover() {
+    var out = '', L = ['#8fbf4d', '#c9a15a', '#2f7d4a', '#e3cf8f', '#8a8f98', '#5fa8d8'];
+    var cells = [[70, 40, 0], [112, 40, 2], [154, 40, 1], [196, 40, 4], [238, 40, 3], [91, 76, 1], [133, 76, 0], [175, 76, 0], [217, 76, 2], [259, 76, 5], [70, 112, 5], [112, 112, 3], [154, 112, 2], [196, 112, 1], [238, 112, 0]];
+    cells.forEach(function (c) { out += hex(c[0], c[1], 24, { fill: L[c[2]], stroke: INK, sw: 1.2 }); });
+    out += rect(124, 64, 18, 16, { fill: '#2463c9', stroke: CARD, sw: 1.2 }) + poly([[122, 64], [133, 53], [144, 64]], { fill: '#2463c9', stroke: CARD, sw: 1.2 });
+    out += poly([[160, 88], [175, 58], [190, 88]], { fill: '#e2ae00', stroke: INK, sw: 1.2 });
+    out += rect(206, 72, 22, 10, { rx: 3, fill: '#c8432f', stroke: CARD, sw: 1.2 }) + circ(211, 84, 3, { fill: INK }) + circ(223, 84, 3, { fill: INK });
+    out += circ(112, 40, 6, { fill: '#2463c9', stroke: CARD, sw: 1.2 }) + circ(91, 76, 6, { fill: '#2463c9', stroke: CARD, sw: 1.2 }) + circ(238, 112, 6, { fill: '#c8432f', stroke: CARD, sw: 1.2 });
+    return svg(320, 150, 'Мапа з шестикутників: місто, чудо світу, караван і жетони контролю', out);
+  }
+  function civRow() {
+    var out = '', T = ['луки', 'пагорби', 'ліси', 'пустелі', 'гори'], C = ['#8fbf4d', '#c9a15a', '#2f7d4a', '#e3cf8f', '#8a8f98'];
+    for (var i = 0; i < 5; i++) {
+      var x = 8 + i * 66;
+      out += rect(x, 30, 60, 62, { rx: 8, fill: '#fff', stroke: INK, sw: 1.5 }) + rect(x, 30, 60, 12, { rx: 6, fill: C[i] });
+      out += txt(x + 30, 68, i + 1, { size: 22, bold: true }) + txt(x + 30, 85, T[i], { size: 10, opacity: 0.75 });
+      if (i < 4) out += arrow(x + 61, 61, x + 66, 61, { head: 4, sw: 1.4 });
+    }
+    out += path('M236 30 V14 H38 V22', { stroke: RED, sw: 1.6 }) + arrow(38, 20, 38, 29, { head: 6, stroke: RED, sw: 1.6 });
+    out += txt(137, 10, 'зіграна карта повертається в комірку 1', { size: 10, fill: RED, bold: true });
+    out += txt(170, 108, 'решта зсувається праворуч і сильнішає', { size: 10, opacity: 0.7 });
+    return { svg: svg(340, 116, 'Ряд дій: п’ять комірок від 1 до 5 з типами місцевості', out), caption: 'Номер комірки це сила карти й найважча місцевість, на якій вона діє.' };
+  }
+  function civFight() {
+    return {
+      svg: tableRows([['Нападник', 'кубик + N + бонуси'], ['Поліс', 'кубик + 8'], ['Варвари', 'кубик + місцевість'], ['Жетон контролю', 'кубик + місцевість + сусіди'], ['Місто', 'кубик + місцевість ×2 + сусіди']], 0, 'Що додають до кубика в бою'),
+      caption: 'Сусіди це +1 за кожен посилений свій жетон поруч. Нічия на користь оборонця.'
+    };
+  }
+
+  /* ---------- Ґолем ---------- */
+  function golCover() {
+    var clay = '#b5643c', out = rect(0, 126, 320, 24, { fill: '#6d6a72' });
+    out += rect(196, 56, 96, 70, { fill: '#e8dcc0', stroke: INK, sw: 1.4 }) + poly([[188, 56], [244, 22], [300, 56]], { fill: '#8a5a3a', stroke: INK, sw: 1.4 }) + path('M232 126 V98 a12 12 0 0 1 24 0 V126 z', { fill: '#5a3a22', stroke: INK, sw: 1.2 });
+    out += circ(244, 44, 6, { fill: '#e2ae00', stroke: INK, sw: 1 }) + rect(208, 72, 12, 18, { rx: 6, fill: '#7fb8d8', stroke: INK, sw: 1 }) + rect(268, 72, 12, 18, { rx: 6, fill: '#7fb8d8', stroke: INK, sw: 1 });
+    out += rect(78, 52, 56, 52, { rx: 12, fill: clay, stroke: INK, sw: 1.5 }) + rect(88, 24, 36, 30, { rx: 9, fill: clay, stroke: INK, sw: 1.5 });
+    out += rect(58, 56, 18, 44, { rx: 8, fill: clay, stroke: INK, sw: 1.5 }) + rect(136, 56, 18, 44, { rx: 8, fill: clay, stroke: INK, sw: 1.5 }) + rect(84, 102, 20, 26, { rx: 6, fill: clay, stroke: INK, sw: 1.5 }) + rect(108, 102, 20, 26, { rx: 6, fill: clay, stroke: INK, sw: 1.5 });
+    out += circ(99, 38, 3, { fill: '#ffe07a' }) + circ(113, 38, 3, { fill: '#ffe07a' }) + line(98, 47, 114, 47, { stroke: INK, sw: 1.5 });
+    ['#e2ae00', '#c8432f', '#2463c9', '#fff', '#2b2b33'].forEach(function (c, i) { out += circ(22 + i * 15, 138, 6, { fill: c, stroke: INK, sw: 1 }); });
+    return svg(320, 150, 'Глиняний ґолем біля синагоги, внизу п’ять кольорових кульок', out);
+  }
+  function golRound() {
+    return {
+      svg: ladder('Сім фаз раунду в «Ґолемі»', [
+        { t: 'Приготування', s: 'кульки в синагогу, нові плитки й книжка' },
+        { t: 'Ґолеми крокують', s: 'обов’язково, на всі кроки' },
+        { t: 'Дії', s: 'у кожного три: 2 кульки й 1 рабин' },
+        { t: 'Порядок ходів', s: 'за рабинами згори донизу' },
+        { t: 'Персонажі', s: 'пара кульок збіглася: бонус' },
+        { t: 'Дохід', s: 'і одне поліпшення за бажанням' },
+        { t: 'Контроль', s: 'плати знаннями за ґолемів' }
+      ], 'чотири раунди'),
+      caption: 'Ґолем, що втік уперед від учня свого району, наприкінці раунду коштує знань або 5 ПО.'
+    };
+  }
+  function golRows() {
+    return {
+      svg: tableRows([['Робота', 'ґолеми виконують плитки околиць'], ['Ґолем', 'глина, створити ґолема за 3'], ['Артефакти', 'монети, злиток золота за 3'], ['Дослідження', 'знання, можна купити книжку'], ['Дзеркало', 'за 1 монету: інша дія']], 0, 'П’ять рядів синагоги'),
+      caption: 'Сила дії дорівнює кількості кульок, що скотилися в цей ряд. Кожен бере дві кульки за раунд.'
+    };
+  }
+
+  /* ---------- Паладини Західного Королівства ---------- */
+  function pldCover() {
+    var st = '#b9b4a6', out = path('M0 132 q160 -22 320 0 V150 H0 z', { fill: '#8fbf4d' });
+    out += rect(180, 70, 124, 60, { fill: st, stroke: INK, sw: 1.4 });
+    for (var i = 0; i < 6; i++) out += rect(180 + i * 22, 58, 14, 12, { fill: st, stroke: INK, sw: 1.4 });
+    out += rect(226, 36, 32, 94, { fill: '#cfcabc', stroke: INK, sw: 1.4 }) + poly([[220, 36], [242, 12], [264, 36]], { fill: '#5a5a7a', stroke: INK, sw: 1.4 }) + path('M234 130 V108 a8 8 0 0 1 16 0 V130 z', { fill: '#5a3a22', stroke: INK, sw: 1.2 });
+    out += path('M70 40 h44 v36 q0 30 -22 42 q-22 -12 -22 -42 z', { fill: '#5a5a7a', stroke: INK, sw: 1.6 }) + rect(88, 50, 8, 52, { fill: '#e2ae00' }) + rect(76, 64, 32, 8, { fill: '#e2ae00' });
+    out += line(134, 124, 134, 44, { stroke: '#8a8f98', sw: 5 }) + line(122, 106, 146, 106, { stroke: '#8a5a3a', sw: 5 }) + poly([[130, 44], [134, 32], [138, 44]], { fill: '#8a8f98' });
+    ['#fff', '#2f7d4a', '#2463c9', '#c8432f', '#2b2b33', '#7a4aa0'].forEach(function (c, i) { out += pawn(22 + i * 14, 146, c, 0.5); });
+    return svg(320, 150, 'Щит із хрестом і меч на тлі фортечної стіни, внизу шість різнокольорових робітників', out);
+  }
+  function pldRound() {
+    return {
+      svg: ladder('Раунд у «Паладинах»', [
+        { t: 'Король і таверни', s: 'наказ або милість; таверн: гравці + 1' },
+        { t: 'Паладин', s: 'один із трьох; другий нагору, третій під низ' },
+        { t: 'Робітники', s: '2 від паладина й 4 з обраної таверни' },
+        { t: 'Дії', s: 'по одній за хід, доки всі не спасують' },
+        { t: 'Оновлення', s: 'ряди городян і чужинців, нові таверни' }
+      ], 'сім раундів'),
+      caption: 'Паладин додає до показників лише на цей раунд, тож підказує, які дії зараз вигідні.'
+    };
+  }
+  function pldCycle() {
+    return {
+      svg: tableRows([['Доручення', 'потребує віри → дає вплив'], ['Фортифікація', 'потребує впливу → дає силу'], ['Мобілізація', 'потребує сили → дає віру'], ['Розгрішення', 'потребує впливу → дає віру'], ['Атака', 'потребує сили → дає вплив'], ['Навернення', 'потребує віри → дає силу']], 0, 'Шість великих дій: що потрібно і що зростає'),
+      caption: 'Що частіше виконуєш дію, то вищий показник вона вимагає. Три верхні тягнуть одна одну по колу.'
+    };
+  }
+
+  /* ---------- Сутінки імперії ---------- */
+  function tiCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#14142e' }), sp = '#23234d';
+    [[30, 20], [290, 16], [300, 120], [18, 126], [150, 8], [84, 140], [236, 142]].forEach(function (s) { out += circ(s[0], s[1], 1.4, { fill: '#fff' }); });
+    [[160, 75], [160, 29], [160, 121], [120, 52], [200, 52], [120, 98], [200, 98], [80, 75], [240, 75]].forEach(function (c, i) { out += hex(c[0], c[1], 26, { fill: i ? sp : '#3a2f5e', stroke: '#8a8fc8', sw: 1.2 }); });
+    out += circ(160, 75, 12, { fill: '#d9a441', stroke: '#fff', sw: 1.2 }) + ell(160, 75, 19, 5, { stroke: '#fff', sw: 1.1 });
+    out += circ(118, 50, 7, { fill: '#4fa3c8' }) + circ(204, 100, 6, { fill: '#b5523b' }) + circ(84, 78, 5, { fill: '#8fbf4d' }) + circ(160, 122, 6, { fill: '#c9a15a' });
+    function ship(x, y, c, d) { return poly([[x + 12 * d, y], [x - 8 * d, y - 6], [x - 4 * d, y], [x - 8 * d, y + 6]], { fill: c, stroke: '#fff', sw: 1 }); }
+    out += ship(196, 48, '#c8432f', -1) + ship(214, 58, '#c8432f', -1) + ship(124, 100, '#2463c9', 1) + ship(240, 72, '#e2ae00', -1) + ship(160, 30, '#2f9d8a', 1);
+    return svg(320, 150, 'Галактика з шестикутних систем, у центрі планета Мекатол-Рекс, навколо флоти', out);
+  }
+  function tiTactic() {
+    return {
+      svg: ladder('П’ять кроків тактичної дії', [
+        { t: 'Активація', s: 'жетон наказу з тактичного резерву в систему' },
+        { t: 'Переміщення', s: 'кораблі прилітають і везуть війська' },
+        { t: 'Космічний бій', s: 'якщо там є чужі кораблі' },
+        { t: 'Завоювання', s: 'бомбардування, висадка, наземний бій' },
+        { t: 'Виробництво', s: 'база в цій системі будує загони' }
+      ]),
+      caption: 'Кожен крок необов’язковий. Із системи, де вже лежить твій жетон наказу, кораблі не вилітають.'
+    };
+  }
+  function tiStrategy() {
+    return {
+      svg: tableRows([['1 Лідерство', '3 жетони наказів і ще за вплив'], ['2 Дипломатія', 'захисти систему, віднови 2 планети'], ['3 Політика', 'жетон речника, 2 карти дій'], ['4 Будівництво', 'база або ПСО, потім ще ПСО'], ['5 Торгівля', '3 товари, поновлення продукції'], ['6 Війна', 'зніми свій жетон наказу з поля'], ['7 Дослідження', 'нова технологія'], ['8 Експансія', 'загальна ціль посеред раунду']], 0, 'Вісім карт стратегії та їхні основні властивості'),
+      caption: 'Число на карті це ініціатива: менше ходить раніше. Другорядну властивість чужої карти беруть за жетон зі стратегічного резерву.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -3655,7 +3837,9 @@
     'ufs-cover': ufsCover, 'tz-cover': tzCover, 'bb-cover': bbCover, 'gt-cover': gtCover, 'sf-cover': sfCover, 'wv-cover': wvCover,
     'px-cover': pxCover, 'br-cover': brCover, 'ish-cover': ishCover, 'bar-cover': barCover, 'nem-cover': nemCover, 'and-cover': andCover,
     'kf-cover': kfCover, 'exp-cover': expCover, 'cc-cover': ccCover, 'hd-cover': hdCover, 'got-cover': gotCover, 'lcg-cover': lcgCover,
-    'aby-cover': abyCover, 'ae-cover': aeCover, 'mm-cover': mmCover, 'reb-cover': rebCover, 'mice-cover': miceCover, 'aoi-cover': aoiCover, 'pb-cover': pbCover
+    'aby-cover': abyCover, 'ae-cover': aeCover, 'mm-cover': mmCover, 'reb-cover': rebCover, 'mice-cover': miceCover, 'aoi-cover': aoiCover, 'pb-cover': pbCover,
+    'set-cover': setCover,
+    'loop-cover': loopCover, 'civ-cover': civCover, 'gol-cover': golCover, 'pld-cover': pldCover, 'ti-cover': tiCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -3699,7 +3883,9 @@
     'hd-move': hdMove, 'hd-deliver': hdDeliver, 'got-round': gotRound, 'got-orders': gotOrders, 'lcg-round': lcgRound, 'lcg-quest': lcgQuest,
     'aby-turn': abyTurn, 'aby-explore': abyExplore, 'ae-turn': aeTurn, 'ae-portal': aePortal, 'mm-round': mmRound, 'mm-clue': mmClue,
     'reb-round': rebRound, 'reb-track': rebTrack, 'mice-turn': miceTurn, 'mice-cheese': miceCheese, 'aoi-power': aoiPower, 'aoi-build': aoiBuild,
-    'pb-turn': pbTurn, 'pb-vote': pbVote
+    'pb-turn': pbTurn, 'pb-vote': pbVote, 'set-turn': setTurn, 'set-actions': setActions,
+    'loop-turn': loopTurn, 'loop-cost': loopCost, 'civ-row': civRow, 'civ-fight': civFight, 'gol-round': golRound, 'gol-rows': golRows,
+    'pld-round': pldRound, 'pld-cycle': pldCycle, 'ti-tactic': tiTactic, 'ti-strategy': tiStrategy
   };
 
   SG.hasVisual = function (spec) {
