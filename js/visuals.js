@@ -1198,12 +1198,98 @@
     };
   }
 
+
+  /* ---------- Архетерика ---------- */
+
+  var ARCH = '#8e2f45';
+  function pips(x, y, s, n, color) {
+    var c = color || INK, r = s * 0.09, a = x + s * 0.27, m = x + s * 0.5, b = x + s * 0.73, t = y + s * 0.27, mm = y + s * 0.5, bb = y + s * 0.73, out = '';
+    var map = { 1: [[m, mm]], 2: [[a, t], [b, bb]], 3: [[a, t], [m, mm], [b, bb]], 4: [[a, t], [b, t], [a, bb], [b, bb]], 5: [[a, t], [b, t], [m, mm], [a, bb], [b, bb]], 6: [[a, t], [b, t], [a, mm], [b, mm], [a, bb], [b, bb]] };
+    map[n].forEach(function (p) { out += circ(p[0], p[1], r, { fill: c }); });
+    return rect(x, y, s, s, { rx: s * 0.18, fill: '#fff', stroke: INK, sw: 1.5 }) + out;
+  }
+
+  function archCover() {
+    var out = circ(160, 78, 60, { fill: ARCH, fo: 0.14 });
+    out += rect(134, 30, 52, 58, { rx: 4, fill: KIN.dark }) + rect(134, 70, 52, 10, { fill: ARCH }) + ell(160, 90, 44, 9, { fill: KIN.dark });
+    out += line(232, 36, 214, 124, { stroke: KIN.dark, sw: 4 }) + circ(233, 33, 6, { fill: '#e2ae00' });
+    out += pips(52, 62, 34, 5) + pips(92, 84, 34, 6);
+    out += circ(272, 96, 24, { fill: '#fff', stroke: INK, sw: 1.5 }) + line(272, 96, 272, 79, { sw: 2 }) + line(272, 96, 284, 102, { sw: 2 });
+    for (var h = 0; h < 12; h++) { var a = Math.PI / 6 * h; out += circ(272 + 19 * Math.sin(a), 96 - 19 * Math.cos(a), 1.2, { fill: INK }); }
+    return svg(320, 150, 'Циліндр, тростина, дві гральні кістки та годинник', out);
+  }
+
+  function archTest() {
+    var out = '', x0 = 20, st = 30;
+    function X(v) { return x0 + (v - 2) * st; }
+    out += rect(X(2), 52, X(12) - X(2), 10, { rx: 5, fill: INK, fo: 0.1 });
+    for (var v = 2; v <= 12; v++) out += line(X(v), 49, X(v), 65, { sw: 1, opacity: 0.5 }) + txt(X(v), 80, v, { size: 10.5, opacity: 0.7 });
+    [[3, 'Елементарно', '3+', GREEN], [5, 'Легко', '5+', '#7fae3a'], [8, 'Складно', '8+', '#e2ae00'], [10, 'Надскладно', '10+', '#e2823b'], [12, 'Відчай', '12', RED]].forEach(function (d, i) {
+      var x = X(d[0]), up = i % 2 === 0;
+      out += circ(x, 57, 8, { fill: d[3], stroke: CARD, sw: 1.5 });
+      out += txt(d[0] === 12 ? x + 10 : x, up ? 18 : 36, d[1], { size: 10.5, bold: true, anchor: d[0] === 12 ? 'end' : 'middle' });
+      out += line(x, up ? 22 : 40, x, 48, { sw: 1, opacity: 0.45 });
+      out += txt(x, 96, d[2], { size: 11, bold: true });
+    });
+    return {
+      svg: svg(340, 104, 'Шкала складності наративних тестів від 3+ до 12', out),
+      caption: 'Наративний тест: кинь 2к6. Випало стільки, яка Складність, або більше, і дія вдалася. Складність називає Ведучий, зважаючи на Таланти й Тягарі персонажа.'
+    };
+  }
+
+  function archFlip() {
+    var out = pips(24, 20, 36, 2) + pips(66, 20, 36, 1) + txt(63, 78, 'випало 3', { size: 11, opacity: 0.75 });
+    out += arrow(122, 38, 208, 38, { head: 7 }) + txt(165, 30, 'переворот', { size: 11, bold: true });
+    out += pips(228, 20, 36, 5) + pips(270, 20, 36, 6) + txt(267, 78, 'стало 11', { size: 11, bold: true, fill: GREEN });
+    out += txt(170, 100, 'кожну кістку перевертають протилежним боком: 2 стає 5, 1 стає 6', { size: 10, opacity: 0.7 });
+    return {
+      svg: svg(340, 108, 'Переворот: кістки 2 і 1 стають 5 і 6, результат 3 стає 11', out),
+      caption: 'Переворот міняє результат на протилежний: 2 на 12, 3 на 11, 4 на 10 і так далі. Сімка залишається сімкою.'
+    };
+  }
+
+  function archChart() {
+    var out = '', x0 = 104, y0 = 44, cw = 37, ch = 22;
+    out += txt(x0 + cw * 3, 14, 'Складність цілі', { size: 11.5, bold: true });
+    out += el('text', { x: 16, y: y0 + ch * 3, 'font-size': 11.5, 'font-weight': 700, 'text-anchor': 'middle', fill: INK, transform: 'rotate(-90 16 ' + (y0 + ch * 3) + ')' }, 'Майстерність');
+    for (var c = 1; c <= 6; c++) out += txt(x0 + (c - 0.5) * cw, 34, c, { size: 11.5, bold: true });
+    for (var m = 1; m <= 6; m++) {
+      out += txt(x0 - 16, y0 + (m - 0.5) * ch + 4, m, { size: 11.5, bold: true });
+      for (var d = 1; d <= 6; d++) {
+        var need = Math.max(3, 7 + d - m), x = x0 + (d - 1) * cw, y = y0 + (m - 1) * ch;
+        out += rect(x + 1, y + 1, cw - 2, ch - 2, { rx: 4, fill: need <= 6 ? GREEN : need <= 8 ? '#e2ae00' : RED, fo: need <= 6 ? 0.16 + (7 - need) * 0.08 : need <= 8 ? 0.3 : 0.14 + (need - 8) * 0.07 });
+        out += txt(x + cw / 2, y + ch / 2 + 4, need >= 12 ? '12' : need + '+', { size: 11 });
+      }
+    }
+    out += txt(170, y0 + ch * 6 + 18, 'що треба викинути на 2к6, щоб атака чи реакція вдалася', { size: 10, opacity: 0.7 });
+    return {
+      svg: svg(340, 202, 'Чарт майстерності: що треба викинути залежно від майстерності атакуючого та складності цілі', out),
+      caption: 'Тест Майстерності. Знайди рядок своєї Майстерності та стовпчик Складності цілі. Простіше запам’ятати так: 7 плюс Складність мінус Майстерність, але не менше ніж 3.'
+    };
+  }
+
+  function archStress() {
+    var out = '', segs = [['0–2', 3, '#cfd8c0', 'ясна'], ['3–6', 4, '#e9d58a', 'легкі'], ['7–9', 3, '#e9b45a', 'важкі'], ['10–11', 2, '#e2823b', 'межа'], ['12', 1, RED, '!']], x = 14;
+    segs.forEach(function (sg) {
+      var w = sg[1] * 24;
+      out += rect(x, 28, w - 2, 22, { rx: 5, fill: sg[2] });
+      out += txt(x + w / 2 - 1, 20, sg[0], { size: 11.5, bold: true });
+      out += txt(x + w / 2 - 1, 66, sg[3], { size: 10.5, opacity: 0.75 });
+      x += w;
+    });
+    out += txt(170, 88, 'ясна свідомість, легкі й важкі переживання, межа глузду, божевілля', { size: 10, opacity: 0.7 });
+    return {
+      svg: svg(340, 96, 'Шкала стресу від 0 до 12 з п’ятьма рівнями', out),
+      caption: 'Стрес позначають на годиннику стресу в аркуші персонажа. На дванадцятій персонаж божеволіє: отримує Душевну Травму й бал Глибинного Стресу, а стрес падає до шести.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
     'catan-cover': catanCover, 'wing-cover': wingCover, 'mars-cover': marsCover,
     'gh-cover': ghCover, 'rl-cover': rlCover, 'st-cover': stCover,
-    'dune-cover': duneCover, 'ah-cover': ahCover, 'pan-cover': panCover, 'lotr-cover': lotrCover, 'kin-cover': kinCover, 'mk-cover': mkCover, 'ek-cover': ekCover
+    'dune-cover': duneCover, 'ah-cover': ahCover, 'pan-cover': panCover, 'lotr-cover': lotrCover, 'kin-cover': kinCover, 'mk-cover': mkCover, 'ek-cover': ekCover, 'arch-cover': archCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -1218,7 +1304,8 @@
     'lotr-turn': lotrTurn, 'lotr-hope': lotrHope, 'lotr-search': lotrSearch, 'lotr-skies': lotrSkies, 'lotr-shadow': lotrShadow,
     'kin-field': kinField, 'kin-card': kinCard, 'kin-attempt': kinAttempt, 'kin-steps': kinSteps,
     'mk-turn': mkTurn, 'mk-fight': mkFight, 'mk-gear': mkGear,
-    'ek-turn': ekTurn, 'ek-setup': ekSetup, 'ek-defuse': ekDefuse
+    'ek-turn': ekTurn, 'ek-setup': ekSetup, 'ek-defuse': ekDefuse,
+    'arch-test': archTest, 'arch-flip': archFlip, 'arch-chart': archChart, 'arch-stress': archStress
   };
 
   SG.hasVisual = function (spec) {
