@@ -3252,6 +3252,193 @@
     };
   }
 
+  /* ---------- Keyflower ---------- */
+
+  function kfCover() {
+    var out = rect(16, 110, 288, 28, { rx: 6, fill: '#6fa8cf' });
+    out += path('M176 108 q50 22 100 0 l-10 18 h-80 z', { fill: '#8a5a3a', stroke: INK, sw: 1.5 }) + line(226, 112, 226, 40, { sw: 3 }) + poly([[226, 44], [268, 92], [226, 98]], { fill: '#f4ead2', stroke: INK, sw: 1.5 }) + poly([[226, 50], [196, 92], [226, 96]], { fill: '#fff', stroke: INK, sw: 1.5 });
+    out += hex(64, 70, 30, { fill: '#8fbf4d', stroke: CARD, sw: 2 }) + hex(116, 70, 30, { fill: '#e0c98a', stroke: CARD, sw: 2 }) + hex(90, 115, 30, { fill: '#9a948a', stroke: CARD, sw: 2 });
+    out += house(64, 68, '#b5523b') + house(116, 68, '#7a5a3a') + pawn(52, 104, '#2463c9', 0.7) + pawn(70, 108, '#d8412f', 0.7) + pawn(98, 124, '#e9a400', 0.7) + pawn(140, 100, '#3f9a4f', 0.7);
+    return svg(320, 150, 'Шестикутні плитки селища з будиночками й робітниками, поруч човен під вітрилом', out);
+  }
+  function kfSeason() {
+    return {
+      svg: ladder('Кінець сезону', [
+        { t: 'Перебиті ставки', s: 'повертаються за ширми' },
+        { t: 'Плитки без ставок', s: 'вибувають із гри' },
+        { t: 'Виграні плитки', s: 'забери їх і робітників, що стоять на них' },
+        { t: 'Робітники у твоєму селищі', s: 'усі з твоїх плиток ідуть до тебе за ширму' },
+        { t: 'Порядок ходу й човни', s: 'переможці по черзі обирають човни' },
+        { t: 'Розбудова селищ', s: 'прикладіть нові плитки, дорога до дороги' }
+      ]),
+      caption: 'Робітники виграшної ставки йдуть у мішечок. Робітники, що працювали на плитці, дістаються її власникові.'
+    };
+  }
+  function kfUse() {
+    return {
+      svg: flow('Скільки робітників коштує використання плитки', [
+        { t: 'Перший раз', s: '1 робітник' }, { t: 'Другий раз', s: '2 робітники' }, { t: 'Третій раз', s: '3 робітники' }
+      ]),
+      caption: 'Разом на плитці вміщається шестеро за сезон, тож використати її можна щонайбільше тричі. Колір задає перший робітник.'
+    };
+  }
+
+  /* ---------- Експедиції ---------- */
+
+  function expCover() {
+    var out = rect(20, 96, 280, 40, { rx: 6, fill: '#e8eef2' });
+    [40, 78, 250, 284].forEach(function (x, i) { out += poly([[x - 12, 104], [x, 60 - (i % 2) * 14], [x + 12, 104]], { fill: '#2f7d4a' }) + rect(x - 2, 104, 4, 8, { fill: '#8a5a3a' }); });
+    out += rect(136, 54, 48, 34, { rx: 6, fill: '#b98a5a', stroke: INK, sw: 1.5 }) + rect(146, 62, 28, 10, { rx: 3, fill: '#6fa8cf' }) + line(144, 88, 134, 118, { sw: 5 }) + line(176, 88, 186, 118, { sw: 5 }) + line(128, 118, 142, 118, { sw: 4 }) + line(180, 118, 194, 118, { sw: 4 }) + rect(154, 40, 12, 14, { fill: '#8a5a3a', stroke: INK, sw: 1 });
+    out += circ(232, 34, 10, { fill: '#e2702a', stroke: INK, sw: 1 }) + line(240, 26, 262, 8, { stroke: '#e2ae00', sw: 3 }) + line(244, 34, 268, 20, { stroke: '#e2ae00', sw: 2 });
+    return svg(320, 150, 'Мех серед засніженої тайги, над лісом падає метеорит', out);
+  }
+  function expStrip() {
+    return {
+      svg: flow('Комірки фішки дій на планшеті меха', [
+        { t: 'Рух', s: 'мех на 1–3' }, { t: 'Карта', s: 'зіграй одну' }, { t: 'Збір', s: 'з локації' }, { t: 'Оновлення', s: 'усе назад' }
+      ]),
+      caption: 'Фішка закриває одну з трьох дій, дві інші виконуєш. Хід на «Оновленні» дій не дає, зате наступного ходу всі три відкриті.'
+    };
+  }
+  function expArea() {
+    return {
+      svg: tableRows([['Ліворуч від планшета', 'рука'], ['Праворуч', 'ряд активації'], ['Під верхнім краєм', 'розв’язані завдання'], ['Під правим краєм', 'поліпшені предмети'], ['Під нижнім краєм', 'сплавлені метеорити']], 0, 'Де лежать карти навколо планшета меха'),
+      caption: 'Зіграні карти чекають у ряду активації до оновлення. Підкладені під планшет лишаються там до кінця гри.'
+    };
+  }
+
+  /* ---------- Лісовий Затишок ---------- */
+
+  function ccCover() {
+    var out = path('M16 134 q140 -30 288 0 z', { fill: '#8fbf4d' });
+    out += rect(150, 66, 20, 60, { fill: '#8a5a3a' }) + circ(160, 50, 40, { fill: '#2f7d4a', stroke: INK, sw: 1.2 }) + circ(128, 66, 22, { fill: '#3f9a4f' }) + circ(192, 66, 22, { fill: '#3f9a4f' });
+    out += path('M148 126 v-22 a12 12 0 0 1 24 0 v22 z', { fill: '#e2ae00', stroke: INK, sw: 1.5 }) + circ(166, 112, 2, { fill: INK }) + circ(160, 62, 8, { fill: '#f4ead2', stroke: INK, sw: 1.2 });
+    out += pips(60, 92, 26, 4) + pips(232, 96, 26, 2) + circ(102, 116, 8, { fill: '#c8432f', stroke: INK, sw: 1 }) + rect(98, 124, 8, 5, { fill: '#f4ead2', stroke: INK, sw: 0.8 }) + circ(214, 124, 5, { fill: '#b98a5a', stroke: INK, sw: 1 });
+    return svg(320, 150, 'Дерево з круглими дверцятами, поруч кубики, гриб і горіх', out);
+  }
+  function ccMonth() {
+    return {
+      svg: ladder('Шість кроків місяця', [
+        { t: 'Новий мандрівник', s: 'відкрийте карту в готелі' },
+        { t: 'Кубики родини', s: 'кожен кидає свої два' },
+        { t: 'Розміщення', s: 'усі одночасно ставлять робітників' },
+        { t: 'Кубики села', s: 'рання пташка кидає чотири спільні' },
+        { t: 'Ходи гравців', s: 'кубики на локації, товари, зручності' },
+        { t: 'Кінець місяця', s: 'нові карти долини, хробачок далі' }
+      ]),
+      caption: 'Робітників ставлять до кидка кубиків села. У цьому весь азарт гри.'
+    };
+  }
+  function ccDice() {
+    var out = pips(22, 14, 30, 3) + pips(58, 14, 30, 5) + txt(55, 62, 'кубики родини', { size: 10.5, bold: true }) + txt(55, 75, 'твої, видно заздалегідь', { size: 9, opacity: 0.8 });
+    out += txt(112, 36, '+', { size: 18, bold: true });
+    [0, 1, 2, 3].forEach(function (i) { out += pips(132 + i * 34, 14, 30, [6, 1, 4, 2][i], '#8a5a3a'); });
+    out += txt(198, 62, 'кубики села', { size: 10.5, bold: true }) + txt(198, 75, 'спільні, кидають після розміщення', { size: 9, opacity: 0.8 });
+    out += txt(170, 98, 'у твій хід усі шість твої; потім чотири спільні переходять далі', { size: 9.8, opacity: 0.85 });
+    return {
+      svg: svg(340, 108, 'Два кубики родини плюс чотири кубики села: шість кубиків на хід', out),
+      caption: 'Робітник без відповідного кубика нічого не робить, але приносить жетон досвіду на наступний місяць.'
+    };
+  }
+
+  /* ---------- Гікорі Дікорі ---------- */
+
+  function mouse(x, y, c) { return ell(x, y, 9, 6, { fill: c, stroke: INK, sw: 1 }) + circ(x + 6, y - 6, 3.4, { fill: c, stroke: INK, sw: 1 }) + circ(x + 10, y - 1, 1, { fill: INK }) + path('M' + f(x - 9) + ' ' + f(y) + ' q-8 2 -10 -6', { stroke: INK, sw: 1 }); }
+  function hdCover() {
+    var out = circ(160, 76, 60, { fill: '#f4ead2', stroke: '#8a5a3a', sw: 6 });
+    for (var k = 0; k < 12; k++) { var a = Math.PI / 6 * k - Math.PI / 2; out += txt(160 + 48 * Math.cos(a), 76 + 48 * Math.sin(a) + 4, k === 0 ? 12 : k, { size: 9, bold: true }); }
+    out += line(160, 76, 198, 44, { sw: 6, stroke: '#3d4a52' }) + line(160, 76, 136, 96, { sw: 5, stroke: '#3d4a52' }) + circ(160, 76, 5, { fill: '#e2ae00', stroke: INK, sw: 1 });
+    out += mouse(182, 52, '#d8412f') + mouse(126, 40, '#2463c9') + mouse(204, 110, '#e9a400') + mouse(66, 118, '#9a948a');
+    return svg(320, 150, 'Циферблат годинника з мишенятами: одне їде на хвилинній стрілці', out);
+  }
+  function hdMove() {
+    return {
+      svg: ladder('Один рух хвилинної стрілки', [
+        { t: 'Посунь стрілку', s: 'на наступне число' },
+        { t: 'Миші на стрілці', s: 'від кінця до початку: лишитися або зістрибнути' },
+        { t: 'Миші всередині комірки', s: 'за треком пріоритету: назовні або на стрілку' }
+      ]),
+      caption: 'Миша, що вийшла в зовнішню частину комірки, бере жетон і застосовує ефект. Потім вона відпочиває до кінця раунду.'
+    };
+  }
+  function hdDeliver() {
+    var out = '', b = [['предметів', '4'], ['один символ', '+3'], ['один колір', '+2']];
+    b.forEach(function (it, i) {
+      var x = 6 + i * 90;
+      out += rect(x, 8, 74, 46, { rx: 8, fill: '#fff', stroke: INK, sw: 1.5 }) + txt(x + 37, 24, it[0], { size: 8.8, opacity: 0.8 }) + txt(x + 37, 45, it[1], { size: 17, bold: true });
+      if (i === 2) out += txt(x + 82, 37, '=', { size: 15, bold: true });
+    });
+    out += rect(276, 8, 58, 46, { rx: 8, fill: GREEN, fo: 0.12, stroke: GREEN, sw: 1.5 }) + txt(305, 24, 'очок', { size: 8.8 }) + txt(305, 45, '9', { size: 17, bold: true, fill: GREEN });
+    out += txt(170, 76, 'троє з однаковим символом, двоє одного кольору', { size: 9.8, opacity: 0.85 });
+    return {
+      svg: svg(340, 86, 'Доставлення: 4 предмети, плюс 3 за групу символу, плюс 2 за групу кольору, разом 9 очок', out),
+      caption: 'Рахують лише найбільшу групу символу й найбільшу групу кольору. До цього можна додати одну карту завдання.'
+    };
+  }
+
+  /* ---------- Гра престолів ---------- */
+
+  function gotCover() {
+    var d = '#3d4a52', out = '';
+    [[-34, 0], [-17, -8], [0, -14], [17, -8], [34, 0]].forEach(function (q) { out += line(160 + q[0], 112, 160 + q[0] * 1.5, 24 + q[1] + 20, { stroke: d, sw: 5 }) + line(160 + q[0] * 1.5 - 7, 60 + q[1], 160 + q[0] * 1.5 + 7, 60 + q[1], { stroke: d, sw: 3 }); });
+    out += rect(120, 84, 80, 50, { rx: 4, fill: '#5c6470', stroke: INK, sw: 1.5 }) + rect(132, 104, 56, 30, { fill: '#3d4a52' });
+    out += poly([[136, 30], [146, 14], [156, 26], [160, 10], [164, 26], [174, 14], [184, 30]], { fill: '#e2ae00', stroke: INK, sw: 1.5 }) + rect(136, 30, 48, 8, { fill: '#e2ae00', stroke: INK, sw: 1.5 });
+    out += rect(40, 96, 34, 38, { fill: '#9a948a', stroke: INK, sw: 1.2 }) + rect(36, 88, 10, 10, { fill: '#9a948a', stroke: INK, sw: 1 }) + rect(52, 88, 10, 10, { fill: '#9a948a', stroke: INK, sw: 1 }) + rect(68, 88, 10, 10, { fill: '#9a948a', stroke: INK, sw: 1 });
+    out += rect(246, 96, 34, 38, { fill: '#9a948a', stroke: INK, sw: 1.2 }) + rect(242, 88, 10, 10, { fill: '#9a948a', stroke: INK, sw: 1 }) + rect(258, 88, 10, 10, { fill: '#9a948a', stroke: INK, sw: 1 }) + rect(274, 88, 10, 10, { fill: '#9a948a', stroke: INK, sw: 1 });
+    return svg(320, 150, 'Трон із мечів під короною, обабіч замкові вежі', out);
+  }
+  function gotRound() {
+    return {
+      svg: ladder('Три фази раунду', [
+        { t: 'Фаза Вестеросу', s: 'карти подій; не в першому раунді' },
+        { t: 'Фаза планування', s: 'наказ долілиць на кожну землю із загонами' },
+        { t: 'Фаза дій', s: 'набіги, походи, посилення влади' }
+      ], 'десять раундів'),
+      caption: 'У фазі дій гравці за порядком треку Залізного трону розігрують по одному наказу, доки накази не скінчаться.'
+    };
+  }
+  function gotOrders() {
+    return {
+      svg: tableRows([['Набіг', 'зніми сусідній чужий наказ'], ['Похід', 'рух і не більше однієї битви'], ['Оборона', '+1 оборонцеві тут'], ['Підтримка', 'сила загонів у сусідню битву'], ['Посилення влади', 'жетони влади']], 0, 'П’ять видів наказів'),
+      caption: 'Кожного виду по два звичайні жетони й один особливий із зірочкою. Скільки особливих можна покласти, каже трек королівського двору.'
+    };
+  }
+
+  /* ---------- Володар Перснів: Карткова Гра ---------- */
+
+  function lcgCover() {
+    var out = poly([[20, 134], [80, 50], [128, 110], [168, 62], [230, 134]], { fill: '#5c6470' }) + poly([[210, 134], [258, 76], [300, 134]], { fill: '#4a525c' }) + poly([[72, 62], [80, 50], [88, 62], [82, 58], [78, 62]], { fill: '#fff' });
+    out += circ(160, 66, 30, { stroke: '#e2ae00', sw: 9 }) + circ(160, 66, 34.5, { stroke: INK, sw: 1 }) + circ(160, 66, 25.5, { stroke: INK, sw: 1 });
+    out += rect(248, 40, 10, 50, { fill: '#1f2a2e' }) + poly([[244, 40], [253, 24], [262, 40]], { fill: '#1f2a2e' }) + ell(253, 34, 5, 2.4, { fill: '#e2702a' });
+    return svg(320, 150, 'Золотий перстень над горами, віддалік темна вежа', out);
+  }
+  function lcgRound() {
+    return {
+      svg: ladder('Сім фаз раунду', [
+        { t: 'Ресурси', s: 'ресурс кожному героєві, карта кожному гравцеві' },
+        { t: 'Планування', s: 'грайте союзників і спорядження' },
+        { t: 'Пригоди', s: 'сила волі проти сили загрози' },
+        { t: 'Подорож', s: 'одна локація стає активною' },
+        { t: 'Зустрічі', s: 'вороги вступають у бій' },
+        { t: 'Бій', s: 'атаки ворогів, потім ваші' },
+        { t: 'Відпочинок', s: 'карти готові, загроза +1' }
+      ]),
+      caption: 'Персонаж, якого виснажили для пригоди, вже не зможе ні оборонятися, ні атакувати цього раунду.'
+    };
+  }
+  function lcgQuest() {
+    var out = rect(6, 8, 100, 46, { rx: 8, fill: GREEN, fo: 0.12, stroke: GREEN, sw: 1.5 }) + txt(56, 24, 'сила волі', { size: 9.5 }) + txt(56, 45, '7', { size: 17, bold: true });
+    out += txt(120, 37, '−', { size: 16, bold: true });
+    out += rect(134, 8, 100, 46, { rx: 8, fill: RED, fo: 0.12, stroke: RED, sw: 1.5 }) + txt(184, 24, 'сила загрози', { size: 9.5 }) + txt(184, 45, '5', { size: 17, bold: true });
+    out += txt(248, 37, '=', { size: 16, bold: true });
+    out += rect(262, 8, 72, 46, { rx: 8, fill: '#fff', stroke: INK, sw: 1.5 }) + txt(298, 24, 'прогрес', { size: 9.5 }) + txt(298, 45, '2', { size: 17, bold: true });
+    out += txt(170, 76, 'загроза більша: різницю додає собі кожен гравець', { size: 9.6, opacity: 0.85 });
+    return {
+      svg: svg(340, 86, 'Розв’язка пригоди: сила волі 7 мінус сила загрози 5 дає 2 жетони прогресу', out),
+      caption: 'Загрозу рахують лише в зоні випробувань. Вороги, що вже б’ються з кимось, і активна локація в неї не входять.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -3267,7 +3454,8 @@
     'iot-cover': iotCover, 'yk-cover': ykCover, 'mz-cover': mzCover, 'kem-cover': kemCover, 'ankh-cover': ankhCover, 'cam-cover': camCover,
     'sw-cover': swCover, 'si-cover': siCover, 'ist-cover': istCover, 'hw-cover': hwCover,
     'ufs-cover': ufsCover, 'tz-cover': tzCover, 'bb-cover': bbCover, 'gt-cover': gtCover, 'sf-cover': sfCover, 'wv-cover': wvCover,
-    'px-cover': pxCover, 'br-cover': brCover, 'ish-cover': ishCover, 'bar-cover': barCover, 'nem-cover': nemCover, 'and-cover': andCover
+    'px-cover': pxCover, 'br-cover': brCover, 'ish-cover': ishCover, 'bar-cover': barCover, 'nem-cover': nemCover, 'and-cover': andCover,
+    'kf-cover': kfCover, 'exp-cover': expCover, 'cc-cover': ccCover, 'hd-cover': hdCover, 'got-cover': gotCover, 'lcg-cover': lcgCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -3306,7 +3494,9 @@
     'tz-turn': tzTurn, 'tz-cost': tzCost, 'bb-card': bbCard, 'bb-years': bbYears, 'gt-connect': gtConnect, 'gt-threat': gtThreat,
     'sf-turn': sfTurn, 'sf-dice': sfDice, 'wv-actions': wvActions, 'wv-moon': wvMoon,
     'px-actions': pxActions, 'px-theory': pxTheory, 'br-epoch': brEpoch, 'br-pillage': brPillage, 'ish-turn': ishTurn, 'ish-can': ishCan,
-    'bar-round': barRound, 'bar-chain': barChain, 'nem-round': nemRound, 'nem-noise': nemNoise, 'and-turn': andTurn, 'and-battle': andBattle
+    'bar-round': barRound, 'bar-chain': barChain, 'nem-round': nemRound, 'nem-noise': nemNoise, 'and-turn': andTurn, 'and-battle': andBattle,
+    'kf-season': kfSeason, 'kf-use': kfUse, 'exp-strip': expStrip, 'exp-area': expArea, 'cc-month': ccMonth, 'cc-dice': ccDice,
+    'hd-move': hdMove, 'hd-deliver': hdDeliver, 'got-round': gotRound, 'got-orders': gotOrders, 'lcg-round': lcgRound, 'lcg-quest': lcgQuest
   };
 
   SG.hasVisual = function (spec) {
