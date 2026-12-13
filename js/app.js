@@ -10,7 +10,7 @@
 
   var SG = window.SG;
   var app = document.getElementById('app');
-  var PAWN_COLORS = ['#d8412f', '#2463c9', '#e9a400', '#7a3fb8', '#1f2a2e', '#2f9e5b'];
+  var PAWN_COLORS = ['#d8412f', '#2463c9', '#e9a400', '#7a3fb8', '#1f2a2e', '#2f9e5b', '#e07a1f', '#2f8fa8'];
   var STORE_PREFIX = 'sidai-i-hrai:';
 
   /* ---------- дрібні помічники ---------- */

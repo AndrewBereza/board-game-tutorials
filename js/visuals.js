@@ -1754,6 +1754,221 @@
     };
   }
 
+
+  /* ---------- П'ять каст ---------- */
+
+  var FT = { y: '#e2ae00', w: '#f4f2e7', g: '#3f9a4f', b: '#2f6fc4', r: '#c8432f', tileR: '#e7b8a6', tileB: '#b9cde8' };
+  function ftTile(x, y, s, blue, figs) {
+    var out = rect(x, y, s, s, { rx: 4, fill: blue ? FT.tileB : FT.tileR, stroke: INK, sw: 1 });
+    (figs || []).forEach(function (c, i) { out += circ(x + s * (0.28 + (i % 2) * 0.44), y + s * (0.3 + Math.floor(i / 2) * 0.4), s * 0.13, { fill: FT[c], stroke: INK, sw: 0.8 }); });
+    return out;
+  }
+  function ftCover() {
+    var out = '', pal = ['yrg', 'bwg', 'rrb', 'ywb', 'ggr', 'bwy', 'wrb', 'ygg', 'rbw', 'gyr', 'bbw', 'ryg'];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 6; c++) out += ftTile(52 + c * 37, 18 + r * 39, 35, (r + c) % 3 === 0, pal[(r * 6 + c) % pal.length].split(''));
+    return svg(320, 150, 'Поле з плиток двох кольорів, на кожній по три різнокольорові фігурки', out);
+  }
+  function ftMove() {
+    var out = '', s = 46, y = 36, xs = [14, 76, 138, 200, 262];
+    out += ftTile(xs[0], y, s, false, []) + ftTile(xs[1], y, s, true, ['y', 'g', 'r']) + ftTile(xs[2], y, s, false, ['w', 'b', 'y']) + ftTile(xs[3], y, s, true, ['g', 'r', 'w']) + ftTile(xs[4], y, s, false, ['b', 'b', 'g', 'b']);
+    out += txt(xs[0] + s / 2, y + s / 2 + 4, 'взяв 4', { size: 10, opacity: 0.7 });
+    for (var i = 0; i < 4; i++) out += arrow(xs[i] + s + 2, y + s / 2, xs[i + 1] - 2, y + s / 2, { head: 5, stroke: RED, sw: 2 });
+    out += rect(xs[4] - 3, y - 3, s + 6, s + 6, { rx: 6, stroke: GREEN, sw: 2.5 });
+    out += txt(170, 20, 'по одній фігурці на кожну плитку шляху', { size: 10.5 });
+    out += txt(170, 104, 'остання фігурка синя, і на останній плитці вже є сині', { size: 10.5 });
+    out += txt(170, 120, 'забираєш усіх синіх із цієї плитки й виконуєш дію їхньої касти', { size: 10.5, bold: true });
+    return {
+      svg: svg(340, 130, 'Рух фігурок: узяти всі з плитки, викладати по одній, остання має збігтися за кольором', out),
+      caption: 'Узяв усі фігурки з плитки й розкладаєш по одній, рухаючись лише по прямих. На останній плитці вже має стояти фігурка того самого кольору, що й твоя остання.'
+    };
+  }
+  function ftBid() {
+    var out = '', vals = [0, 0, 0, 1, 3, 5, 8, 12, 18];
+    vals.forEach(function (v, i) {
+      var x = 14 + i * 35;
+      out += rect(x, 30, 31, 34, { rx: 6, fill: '#e2ae00', fo: 0.12 + i * 0.09, stroke: INK, sw: 1 }) + txt(x + 15.5, 52, v, { size: 13, bold: true });
+    });
+    out += arrow(322, 22, 150, 22, { head: 6 }) + txt(236, 14, 'порядок ходів: від найдорожчого', { size: 10.5 });
+    out += txt(170, 84, 'заплати стільки монет і стань на місце; дорожче місце ходить раніше', { size: 10, opacity: 0.75 });
+    return {
+      svg: svg(340, 92, 'Трек черговості ходів із цінами 0, 0, 0, 1, 3, 5, 8, 12, 18', out),
+      caption: 'Щораунду кожен купує собі місце в черзі. Хто заплатив більше, той ходить раніше й матиме більший вибір на полі.'
+    };
+  }
+
+
+  /* ---------- Земля ---------- */
+
+  function earthGrid(x0, y0, c, numbers) {
+    var out = '', k = 1, cols = ['#4f8a4c', '#8fbf4d', '#b9a36a', '#3f8f6a'];
+    for (var r = 0; r < 4; r++) for (var i = 0; i < 4; i++) {
+      var x = x0 + i * c, y = y0 + r * (c + 4);
+      out += rect(x, y, c - 4, c, { rx: 4, fill: '#fff', stroke: INK, sw: 1 }) + rect(x + 2, y + 2, c - 8, 7, { rx: 2, fill: cols[(r + i) % 4] });
+      if (numbers) out += txt(x + (c - 4) / 2, y + c - 6, k++, { size: 10, bold: true });
+      else if ((r + i) % 3 === 0) out += circ(x + 8, y + c - 8, 3, { fill: '#4f8a4c' }) + circ(x + 16, y + c - 8, 3, { fill: '#4f8a4c' });
+    }
+    return out;
+  }
+  function earthCover() { return svg(320, 150, 'Поле з шістнадцяти карт чотири на чотири з паростками', earthGrid(104, 6, 30, false)); }
+  function earthOrder() {
+    var out = earthGrid(20, 8, 32, true);
+    out += arrow(18, 150, 142, 150, { head: 6, stroke: RED, sw: 2 }) + arrow(156, 12, 156, 140, { head: 6, stroke: RED, sw: 2 });
+    out += txt(176, 40, 'поле активують', { anchor: 'start', size: 11, bold: true }) + txt(176, 55, 'зліва направо,', { anchor: 'start', size: 11 }) + txt(176, 70, 'згори донизу', { anchor: 'start', size: 11 });
+    out += txt(176, 100, 'острів і клімат:', { anchor: 'start', size: 11, bold: true }) + txt(176, 115, 'разом до поля', { anchor: 'start', size: 11 }) + txt(176, 130, 'або разом після', { anchor: 'start', size: 11 });
+    return {
+      svg: svg(340, 162, 'Порядок активації властивостей на полі чотири на чотири', out),
+      caption: 'Властивості потрібного кольору спрацьовують по одному разу, суворо по порядку: рядок за рядком. Острів і клімат активують або перед полем, або після нього.'
+    };
+  }
+  function earthActions() {
+    var out = '', rows = [['Посадка', '#4f8a4c', 'посади до 2 карт,', 'візьми 4 і залиш 1', 'посади 1 карту,', 'візьми 1'], ['Компостування', '#c8432f', '5 ґрунту,', '2 карти в компост', '2 ґрунту або', '2 карти в компост'], ['Полив', '#3f8fd0', 'до 6 паростків,', '2 ґрунту', 'до 2 паростків', 'або 2 ґрунту'], ['Вирощування', '#e2ae00', 'візьми 4 карти,', 'до 2 приросту', 'візьми 2 карти', 'або до 2 приросту']];
+    out += txt(170, 12, 'активний гравець', { size: 10.5, bold: true }) + txt(280, 12, 'усі інші', { size: 10.5, bold: true });
+    rows.forEach(function (r, i) {
+      var y = 20 + i * 38;
+      out += rect(4, y, 332, 34, { rx: 7, fill: r[1], fo: 0.14 }) + rect(4, y, 6, 34, { rx: 3, fill: r[1] });
+      out += txt(16, y + 21, r[0], { anchor: 'start', size: 11, bold: true });
+      out += txt(170, y + 15, r[2], { size: 9.5 }) + txt(170, y + 27, r[3], { size: 9.5 });
+      out += txt(280, y + 15, r[4], { size: 9.5 }) + txt(280, y + 27, r[5], { size: 9.5 });
+    });
+    return {
+      svg: svg(340, 176, 'Чотири дії: що отримує активний гравець і що всі інші', out),
+      caption: 'Активний гравець обирає одну дію й отримує сильніший ефект. Усі інші одразу виконують слабший. Потім кожен активує властивості цього кольору.'
+    };
+  }
+
+  /* ---------- Таверни Тіфенталя ---------- */
+
+  function tavCover() {
+    var out = rect(40, 34, 180, 92, { rx: 8, fill: '#b98a5a', stroke: INK, sw: 1.5 }) + poly([[30, 36], [130, 6], [230, 36]], { fill: '#8a4a3c', stroke: INK, sw: 1.5 });
+    [0, 1, 2].forEach(function (i) { out += rect(56 + i * 54, 50, 40, 26, { rx: 5, fill: '#fff', stroke: INK, sw: 1 }) + rect(59 + i * 54, 53, 34, 6, { rx: 2, fill: ['#c8432f', '#2f6fc4', '#3f9a4f'][i] }); });
+    out += pips(60, 88, 24, 4) + pips(92, 88, 24, 6) + pips(124, 88, 24, 1);
+    out += rect(246, 62, 40, 54, { rx: 6, fill: '#e2ae00', stroke: INK, sw: 1.5 }) + rect(246, 54, 40, 14, { rx: 7, fill: '#fff', stroke: INK, sw: 1.5 }) + path('M286 74 q18 4 0 28', { stroke: INK, sw: 3 });
+    return svg(320, 150, 'Таверна зі столами, кубиками на них і кухлем пива', out);
+  }
+  function tavRound() {
+    return {
+      svg: ladder('Сім фаз вечора', [
+        { t: 'Новий вечір у таверні', s: 'посуньте Місяць, візьміть бонус раунду' },
+        { t: 'Які люди!', s: 'відкривай карти з колоди, доки всі столи не зайняті' },
+        { t: 'Кельнерко!', s: 'кинь по кубику свого кольору за кожну кельнерку' },
+        { t: 'Чого бажаєте?', s: 'драфт білих кубиків: бери 1, передавай ліворуч' },
+        { t: 'Який вибір!', s: 'розклади кубики на місця дій' },
+        { t: 'Час подавати!', s: 'по черзі кожен виконує всі свої дії' },
+        { t: 'Зачиняємося!', s: 'усі відкриті карти у скид, кухоль ліворуч' }
+      ]),
+      caption: 'Гра триває вісім вечорів. Майже всі фази одночасні; по черзі ходять лише у фазі «Час подавати!».'
+    };
+  }
+  function tavLoop() {
+    return {
+      svg: flow('Кубики дають талери й пиво, за них купуєш карти, карти приходять наступного вечора', [
+        { t: 'Кубики', s: 'на гостей і дії' }, { t: 'Талери й пиво', s: 'згорають увечері' }, { t: 'Нова карта', s: 'на верх колоди' }
+      ], 'наступного вечора вона вже на столі'),
+      caption: 'Куплена карта лягає долілиць на верх твоєї колоди, тож гарантовано прийде наступного вечора. Невитрачені талери й пиво згорають, крім тих, що вмістились у сейф і льох.'
+    };
+  }
+
+  /* ---------- Прадавній жах ---------- */
+
+  function ehCover() {
+    var out = circ(160, 78, 62, { fill: '#2f4858' }) + ell(160, 78, 62, 24, { stroke: CARD, sw: 1, opacity: 0.35 }) + ell(160, 78, 26, 62, { stroke: CARD, sw: 1, opacity: 0.35 });
+    out += path('M118 60 q16 -16 34 -6 q6 14 -10 22 q-18 6 -24 -16 Z', { fill: '#4f8a4c' }) + path('M170 74 q20 -10 34 4 q2 18 -16 26 q-18 -4 -18 -30 Z', { fill: '#4f8a4c' });
+    out += circ(140, 104, 9, { fill: '#7a3fb8', stroke: CARD, sw: 1.5 }) + circ(140, 104, 4, { fill: '#1f2a2e' }) + circ(196, 52, 9, { fill: '#7a3fb8', stroke: CARD, sw: 1.5 }) + circ(196, 52, 4, { fill: '#1f2a2e' });
+    out += pawn(128, 72, '#e9a400', 0.8) + pawn(190, 96, '#d8412f', 0.8) + monster(232, 110, 9);
+    out += circ(64, 40, 16, { fill: '#fff', stroke: RED, sw: 2.5 }) + txt(64, 45, '15', { size: 13, bold: true });
+    return svg(320, 150, 'Земна куля з воротами, дослідниками й лічильником приреченості', out);
+  }
+  function ehRound() {
+    return {
+      svg: flow('Три фази раунду: дії, зустрічі, міт', [
+        { t: 'Фаза дій', s: 'до 2 різних дій' }, { t: 'Фаза зустрічей', s: 'бій або 1 зустріч' }, { t: 'Фаза міту', s: '1 карта міту' }
+      ], 'наступний раунд'),
+      caption: 'У кожній фазі першим діє головний дослідник, далі за годинниковою стрілкою.'
+    };
+  }
+  function ehCombat() {
+    return {
+      svg: ladder('Бій із монстром: дві перевірки', [
+        { t: 'Перевірка волі', s: 'втрать розум: жах монстра мінус твої успіхи' },
+        { t: 'Перевірка сили', s: 'втрать здоров’я: шкода монстра мінус твої успіхи' },
+        { t: 'Поранення монстра', s: 'стільки, скільки успіхів у перевірці сили' }
+      ]),
+      caption: 'Кожна 5 або 6 на кубику це успіх. Монстр переможений, коли поранень стільки ж, скільки його стійкість. Поранення на ньому залишаються.'
+    };
+  }
+
+  /* ---------- Коса ---------- */
+
+  function scCover() {
+    var out = '', cols = ['#8fbf4d', '#b9a36a', '#4f8a4c', '#dfe6ea', '#8d8f98', '#3f8fd0', '#c9a46a'];
+    for (var r = 0; r < 3; r++) for (var i = 0; i < 6; i++) {
+      var cx = 70 + i * 36 + (r % 2 ? 18 : 0), cy = 34 + r * 31;
+      out += hex(cx, cy, 20, { fill: cols[(r * 2 + i) % 7], stroke: CARD, sw: 1.5 });
+    }
+    out += rect(134, 52, 20, 22, { rx: 4, fill: '#d8412f', stroke: CARD, sw: 1.5 }) + rect(138, 74, 4, 8, { fill: '#d8412f' }) + rect(146, 74, 4, 8, { fill: '#d8412f' });
+    out += pawn(106, 44, '#d8412f', 0.6) + pawn(124, 104, '#d8412f', 0.6) + pawn(214, 74, '#2463c9', 0.6) + rect(224, 86, 18, 20, { rx: 4, fill: '#2463c9', stroke: CARD, sw: 1.5 });
+    return svg(320, 132, 'Мапа з шестикутників різних місцевостей, робітники та мехи двох гравців', out);
+  }
+  function scTurn() {
+    return {
+      svg: ladder('Хід: фішка дії, верхня дія, нижня дія', [
+        { t: 'Фішка дії', s: 'перестав на іншу секцію, ніж минулого ходу' },
+        { t: 'Верхня дія', s: 'за бажанням: спершу заплати, потім отримай' },
+        { t: 'Бій і пригода', s: 'якщо після переміщення зайшов до ворога чи на жетон' },
+        { t: 'Нижня дія', s: 'за бажанням: ресурси за розвиток і монети' }
+      ]),
+      caption: 'Раундів немає: гравці просто ходять по черзі. Верхня дія завжди перед нижньою, і те, що дала верхня, можна одразу витратити на нижню.'
+    };
+  }
+  function scScore() {
+    var out = '', rows = [['0–6', 3, 2, 1], ['7–12', 4, 3, 2], ['13–18', 5, 4, 3]];
+    out += txt(60, 16, 'популярність', { size: 10.5, bold: true }) + txt(150, 16, 'зірка', { size: 10.5, bold: true }) + txt(224, 16, 'територія', { size: 10.5, bold: true }) + txt(300, 16, '2 ресурси', { size: 10.5, bold: true });
+    rows.forEach(function (r, i) {
+      var y = 24 + i * 30;
+      out += rect(6, y, 328, 26, { rx: 6, fill: '#e2ae00', fo: 0.12 + i * 0.14 });
+      out += txt(60, y + 18, r[0], { size: 12, bold: true }) + txt(150, y + 18, r[1], { size: 13 }) + txt(224, y + 18, r[2], { size: 13 }) + txt(300, y + 18, r[3], { size: 13 });
+    });
+    out += txt(170, 128, 'монет за кожну зірку, територію та пару ресурсів', { size: 10, opacity: 0.75 });
+    return {
+      svg: svg(340, 136, 'Скільки монет дають зірки, території та ресурси залежно від популярності', out),
+      caption: 'Популярність це множник фінального підрахунку. Та сама зірка дає 3 монети непопулярному гравцеві і 5 популярному. Фабрика рахується за три території.'
+    };
+  }
+
+  /* ---------- Звір ---------- */
+
+  function beastCover() {
+    var out = path('M0 150 V40 Q80 10 160 34 T320 30 V150 Z', { fill: '#2f4a3a' });
+    [[40, 70], [78, 52], [120, 84], [212, 60], [256, 86], [290, 58]].forEach(function (t) { out += poly([[t[0] - 12, t[1] + 16], [t[0], t[1] - 16], [t[0] + 12, t[1] + 16]], { fill: '#4f8a4c' }) + rect(t[0] - 2, t[1] + 16, 4, 8, { fill: '#5a4a2a' }); });
+    out += circ(164, 80, 18, { fill: '#1f2a2e', stroke: CARD, sw: 1.5 }) + txt(164, 87, '?', { size: 20, bold: true, fill: '#e2ae00' });
+    out += circ(128, 118, 6, { fill: '#c8432f', stroke: CARD, sw: 1 }) + circ(104, 110, 6, { fill: '#c8432f', stroke: CARD, sw: 1 }) + circ(196, 118, 6, { fill: '#c8432f', stroke: CARD, sw: 1 });
+    out += pawn(60, 128, '#e9a400', 0.85) + pawn(246, 130, '#2463c9', 0.85);
+    return svg(320, 150, 'Нічний ліс: мисливці, жетони слідів і Звір, якого не видно', out);
+  }
+  function beastRound() {
+    return {
+      svg: flow('Раунд: світанок, день, ніч', [
+        { t: 'Світанок', s: 'відбір карт дій' }, { t: 'День', s: 'ходи: Звір перший' }, { t: 'Ніч', s: 'нагороди' }
+      ], 'наступний раунд'),
+      caption: 'Вдень ходять по колу, починаючи зі Звіра, доки всі не спасують поспіль. Уночі перевіряють нагороди за контракт і купують поліпшення.'
+    };
+  }
+  function beastHidden() {
+    var out = '';
+    out += circ(40, 44, 16, { fill: '#1f2a2e', stroke: INK, sw: 1.5 }) + txt(40, 49, 'Звір', { size: 9.5, fill: '#fff', bold: true }) + txt(40, 78, 'остання відома', { size: 10, opacity: 0.75 }) + txt(40, 90, 'локація', { size: 10, opacity: 0.75 });
+    ['Схід', 'Схід', 'Північ'].forEach(function (d, i) {
+      var x = 92 + i * 54;
+      out += rect(x, 22, 44, 56, { rx: 5, fill: '#3a4a5a', stroke: INK, sw: 1.2 }) + txt(x + 22, 55, '?', { size: 18, bold: true, fill: '#cfd8e0' });
+    });
+    out += txt(173, 94, 'карти переміщення долілиць', { size: 10, opacity: 0.75 });
+    out += arrow(258, 50, 282, 50, { head: 6 }) + circ(304, 50, 12, { fill: '#c8432f', stroke: INK, sw: 1.2 }) + txt(304, 78, 'слід', { size: 10, bold: true });
+    out += txt(170, 116, 'слід лягає там, де шлях Звіра', { size: 10.5, opacity: 0.8 }) + txt(170, 129, 'пройшов повз мисливця чи поселенця', { size: 10.5, opacity: 0.8 });
+    return {
+      svg: svg(340, 132, 'Прихований рух: фішка Звіра стоїть на останній відомій локації, далі йдуть закриті карти переміщення', out),
+      caption: 'Фішка Звіра показує лише місце, де його бачили востаннє. Справжній шлях записано закритими картами. Атакувати Звіра можна тільки після розкриття.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -1761,7 +1976,8 @@
     'gh-cover': ghCover, 'rl-cover': rlCover, 'st-cover': stCover,
     'dune-cover': duneCover, 'ah-cover': ahCover, 'pan-cover': panCover, 'lotr-cover': lotrCover, 'kin-cover': kinCover, 'mk-cover': mkCover, 'ek-cover': ekCover, 'arch-cover': archCover,
     'uno-cover': unoCover, 'duel-cover': duelCover, 'dob-cover': dobCover, 'carc-cover': carcCover, 'love-cover': loveCover, 'nt-cover': ntCover, 'kot-cover': kotCover,
-    'cats-cover': catsCover, 'ev-cover': evCover, 'dr-cover': drCover, 'kh-cover': khCover, 'an-cover': anCover, 'ar-cover': arCover
+    'cats-cover': catsCover, 'ev-cover': evCover, 'dr-cover': drCover, 'kh-cover': khCover, 'an-cover': anCover, 'ar-cover': arCover,
+    'ft-cover': ftCover, 'earth-cover': earthCover, 'tav-cover': tavCover, 'eh-cover': ehCover, 'sc-cover': scCover, 'beast-cover': beastCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -1782,7 +1998,10 @@
     'love-turn': loveTurn, 'nt-runs': ntRuns, 'kot-dice': kotDice,
     'cats-day': catsDay, 'cats-family': catsFamily, 'cats-zones': catsZones,
     'ev-turn': evTurn, 'ev-seasons': evSeasons, 'dr-day': drDay, 'dr-sea': drSea,
-    'kh-turn': khTurn, 'kh-chain': khChain, 'an-row': anRow, 'an-tracks': anTracks, 'ar-main': arMain, 'ar-travel': arTravel
+    'kh-turn': khTurn, 'kh-chain': khChain, 'an-row': anRow, 'an-tracks': anTracks, 'ar-main': arMain, 'ar-travel': arTravel,
+    'ft-move': ftMove, 'ft-bid': ftBid,
+    'earth-order': earthOrder, 'earth-actions': earthActions, 'tav-round': tavRound, 'tav-loop': tavLoop,
+    'eh-round': ehRound, 'eh-combat': ehCombat, 'sc-turn': scTurn, 'sc-score': scScore, 'beast-round': beastRound, 'beast-hidden': beastHidden
   };
 
   SG.hasVisual = function (spec) {
