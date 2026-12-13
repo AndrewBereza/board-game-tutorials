@@ -3820,6 +3820,219 @@
     };
   }
 
+  /* ---------- Оборонці Нетрів ---------- */
+  function dwCover() {
+    var out = '', L = ['#2f7d4a', '#b7c98a', '#5f8f7a', '#8a8f98'];
+    [[70, 40, 0], [112, 40, 1], [154, 40, 0], [196, 40, 3], [238, 40, 2], [91, 76, 2], [133, 76, 0], [217, 76, 1], [259, 76, 0], [70, 112, 3], [112, 112, 1], [154, 112, 2], [196, 112, 0], [238, 112, 1]].forEach(function (c) { out += hex(c[0], c[1], 24, { fill: L[c[2]], stroke: INK, sw: 1.2 }); });
+    out += hex(175, 76, 24, { fill: '#4a4a55', stroke: INK, sw: 1.2 }) + rect(163, 66, 24, 20, { fill: '#8d8f98', stroke: INK, sw: 1.2 }) + rect(178, 52, 7, 14, { fill: '#8d8f98', stroke: INK, sw: 1.2 });
+    out += circ(184, 44, 5, { fill: '#cfcfd6' }) + circ(192, 36, 7, { fill: '#cfcfd6' }) + circ(203, 27, 9, { fill: '#cfcfd6' });
+    out += line(151, 62, 151, 90, { stroke: '#c8432f', sw: 4 }) + line(199, 62, 199, 90, { stroke: '#c8432f', sw: 4 });
+    out += circ(154, 112, 5, { fill: '#7a4aa0', stroke: CARD, sw: 1 }) + circ(217, 76, 5, { fill: '#7a4aa0', stroke: CARD, sw: 1 });
+    out += pawn(91, 86, '#e9a400', 0.75) + pawn(238, 122, '#2463c9', 0.75) + pawn(112, 50, '#d8412f', 0.75);
+    return svg(320, 150, 'Ліс із шестикутників, у центрі завод машин зі стінами й димом, навколо оборонці', out);
+  }
+  function dwRound() {
+    return {
+      svg: ladder('Раунд в «Оборонцях Нетрів»', [
+        { t: 'Планування', s: 'мовчки: оборонець із руки долілиць' },
+        { t: 'Розкриття', s: 'відкрийте карти, далі радьтеся' },
+        { t: 'Дії гравця', s: 'очки дій активного оборонця' },
+        { t: 'Карта машин', s: 'одразу після ходу кожного гравця' }
+      ], 'новий раунд'),
+      caption: 'Кроки 3 і 4 повторює по черзі кожен гравець. Машини ходять стільки разів за раунд, скільки вас за столом.'
+    };
+  }
+  function dwHurt() {
+    return {
+      svg: options('Коли кидати кістку пошкоджень', [{ t: 'Ближній бій', s: 'мех на твоїй клітинці', s2: 'обидві грані поранень' }, { t: 'Снайпер', s: 'снайпер по сусідству', s2: 'лише грань «1»' }]),
+      caption: 'Один кидок за кожну дію, почату під загрозою. Четверте пошкодження вбиває оборонця з твоєї руки.'
+    };
+  }
+
+  /* ---------- Заповідник ---------- */
+  function sanCover() {
+    var out = rect(40, 10, 240, 130, { rx: 10, fill: '#e8dcc0', stroke: INK, sw: 1.3 });
+    var C = { r: '#b9a38a', f: '#3f9a4f', w: '#5fa8d8', b: '#2463c9', p: '#7a4aa0', o: '#8a8f98' };
+    var cells = ['f', 'f', 'w', null, 'r', 'f', 'b', 'w', 'w', 'r', null, 'f', 'p', 'r', 'r', 'o', null, 'f', 'w', null];
+    cells.forEach(function (c, i) {
+      var x = 52 + (i % 5) * 44, y = 20 + Math.floor(i / 5) * 29;
+      if (c) out += rect(x, y, 40, 25, { rx: 4, fill: C[c], stroke: INK, sw: 1 }); else out += rect(x, y, 40, 25, { rx: 4, stroke: INK, sw: 1, dash: '3 3', so: 0.5 });
+      if (c === 'f' || c === 'r' || c === 'w') out += ell(x + 20, y + 14, 9, 6, { fill: '#fff', fo: 0.85 }) + circ(x + 28, y + 9, 4, { fill: '#fff', fo: 0.85 });
+    });
+    out += rect(140, 134, 40, 10, { rx: 3, fill: '#8a5a3a', stroke: INK, sw: 1 });
+    return svg(320, 150, 'Мапа зоопарку з плитками тварин трьох ареалів, будівлею, проєктом і входом унизу', out);
+  }
+  function sanTurn() {
+    return {
+      svg: ladder('Шість кроків ходу в «Заповіднику»', [
+        { t: 'Плитка з ринку', s: 'завжди: у межах діапазону' },
+        { t: 'Дія картою', s: 'завжди: отримати або зіграти плитки' },
+        { t: 'Будівля', s: 'можливо: одна за хід, без карти' },
+        { t: 'Ціль збереження', s: 'можливо: одна за хід' },
+        { t: 'Вдосконалення', s: 'можливо: карти дій на бік II' },
+        { t: 'Упорядкування', s: 'ліміт 6 плиток, поповни ринок' }
+      ]),
+      caption: 'Перші два кроки обов’язкові, наступні три за бажанням. Ходите по колу, доки не спрацює умова кінця гри.'
+    };
+  }
+  function sanRow() {
+    var out = '';
+    for (var i = 0; i < 4; i++) {
+      var x = 22 + i * 78;
+      out += rect(x, 30, 64, 62, { rx: 8, fill: '#fff', stroke: INK, sw: 1.5 });
+      out += txt(x + 32, 66, i + 1, { size: 22, bold: true }) + txt(x + 32, 84, 'сила', { size: 10, opacity: 0.75 });
+      if (i < 3) out += arrow(x + 66, 61, x + 76, 61, { head: 5, sw: 1.4 });
+    }
+    out += path('M210 30 V14 H54 V22', { stroke: RED, sw: 1.6 }) + arrow(54, 20, 54, 29, { head: 6, stroke: RED, sw: 1.6 });
+    out += txt(132, 10, 'зіграна карта йде в ліву комірку', { size: 10, fill: RED, bold: true });
+    out += txt(170, 108, 'решта зсувається праворуч; бік II дає +1 до сили', { size: 10, opacity: 0.7 });
+    return { svg: svg(340, 116, 'Чотири комірки карт дій із силою від 1 до 4', out), caption: 'Сила карти це найвищий рівень плитки, яку нею можна зіграти.' };
+  }
+
+  /* ---------- Підводні міста ---------- */
+  function ucCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#1f5f8a' }) + path('M0 124 q80 -14 160 0 t160 0 V150 H0 z', { fill: '#c9b88a' });
+    [[20, 30], [34, 18], [290, 40], [302, 26], [150, 20]].forEach(function (b) { out += circ(b[0], b[1], 3, { stroke: '#bfe3f2', sw: 1.2 }); });
+    out += line(82, 112, 150, 92, { stroke: '#8d8f98', sw: 7 }) + line(170, 92, 238, 112, { stroke: '#8d8f98', sw: 7 });
+    function dome(x, y, r, c) { return path('M' + (x - r) + ' ' + y + ' a' + r + ' ' + r + ' 0 0 1 ' + (2 * r) + ' 0 z', { fill: c, fo: 0.85, stroke: '#fff', sw: 1.6 }) + rect(x - r - 3, y, 2 * r + 6, 6, { rx: 2, fill: '#5c6470' }); }
+    out += dome(60, 114, 26, '#e8f3f8') + dome(160, 92, 32, '#b79adf') + dome(260, 114, 26, '#e8f3f8');
+    out += rect(50, 100, 10, 14, { fill: '#3f9a4f' }) + rect(64, 96, 10, 18, { fill: '#e2ae00' }) + rect(146, 72, 12, 20, { fill: '#3f9a4f' }) + rect(162, 76, 12, 16, { fill: '#c8432f' }) + rect(254, 98, 12, 16, { fill: '#e2ae00' });
+    out += fish(110, 48, 10, '#e9a400') + fish(226, 58, 8, '#ff9d7a');
+    return svg(320, 150, 'Три куполи на дні океану, з’єднані тунелями, з будівлями всередині', out);
+  }
+  function ucTurn() {
+    return {
+      svg: ladder('Хід у «Підводних містах»', [
+        { t: 'Три карти в руці', s: 'зайві скинь перед ходом' },
+        { t: 'Плитка дії на слот і карта з руки', s: 'слот має бути вільний' },
+        { t: 'Колір збігся?', s: 'так: слот і карта; ні: лише слот' },
+        { t: 'Добери карту', s: 'з колоди поточної епохи' }
+      ]),
+      caption: 'Зелені карти найсильніші, але зелені слоти найслабші. Із жовтими навпаки.'
+    };
+  }
+  function ucProd() {
+    return {
+      svg: tableRows([['Ферма', '1 ламінарія; покращена +1 очко'], ['Опріснювач', '1 кредит; покращений +1 біоматерія'], ['Лабораторія', '1 наука; покращена +1 сталепласт'], ['Тунель біля міста', '1 кредит; покращений +1 очко'], ['Симбіомісто', '2 очки'], ['Кожне місто їсть', '1 ламінарію або 1 біоматерію']], 0, 'Що виробляє з’єднана мережа'),
+      caption: 'Виробнича фаза настає після раундів 4, 7 і 10. Місто без їжі коштує 3 очки.'
+    };
+  }
+
+  /* ---------- Зомбіцид. Біла смерть ---------- */
+  function wdCover() {
+    var st = '#9aa3ad', out = rect(0, 0, 320, 150, { fill: '#cfe0ea' }) + path('M0 118 q160 -16 320 0 V150 H0 z', { fill: '#fff' });
+    out += rect(150, 52, 170, 70, { fill: st, stroke: INK, sw: 1.4 });
+    for (var i = 0; i < 8; i++) out += rect(150 + i * 22, 40, 14, 12, { fill: st, stroke: INK, sw: 1.4 }) + rect(150 + i * 22, 37, 14, 4, { fill: '#fff' });
+    out += path('M222 122 V96 a12 12 0 0 1 24 0 V122 z', { fill: '#5a3a22', stroke: INK, sw: 1.2 });
+    out += pawn(178, 52, '#d8412f', 0.7) + pawn(266, 52, '#2463c9', 0.7) + line(190, 30, 190, 52, { stroke: '#5a3a22', sw: 2 }) + poly([[187, 30], [190, 22], [193, 30]], { fill: '#8a8f98' });
+    out += zed(40, 112, 11, '#7f9a8a') + zed(68, 104, 10, '#7f9a8a') + zed(96, 116, 12, '#5f7a6a') + zed(122, 106, 9, '#7f9a8a');
+    [[20, 20], [60, 40], [110, 16], [130, 60], [30, 70], [90, 70], [300, 16], [240, 22]].forEach(function (s) { out += circ(s[0], s[1], 2, { fill: '#fff' }); });
+    return svg(320, 150, 'Засніжений мур із героями нагорі, до якого наближаються зомбі', out);
+  }
+  function wdRound() {
+    return {
+      svg: ladder('Раунд у «Білій смерті»', [
+        { t: 'Фаза гравців', s: 'кожен герой: 3 дії' },
+        { t: 'Фаза зомбі', s: 'атака, рух, бігуни ще раз, поява' },
+        { t: 'Заключна фаза', s: 'шум геть, перший гравець ліворуч' }
+      ], 'новий раунд'),
+      caption: 'Зомбі спершу всі атакують, потім усі рухаються. Нові з’являються в зонах появи за порядком номерів.'
+    };
+  }
+  function wdDanger() {
+    return {
+      svg: flow('Рівні небезпеки за очками адреналіну', [{ t: 'Синій', s: '0–6 ОА' }, { t: 'Жовтий', s: '7: +1 дія' }, { t: 'Оранжевий', s: '19 ОА' }, { t: 'Червоний', s: '43 ОА' }]),
+      caption: 'Карти зомбі читають за найвищим рівнем серед усіх героїв, тож один надто вправний боєць ускладнює гру всім.'
+    };
+  }
+
+  /* ---------- Пуерто-Ріко 1897 ---------- */
+  function prCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#bfe3f2' }) + rect(0, 96, 320, 54, { fill: '#3f86b8' });
+    out += path('M0 110 q50 -50 120 -30 q40 10 60 34 V150 H0 z', { fill: '#8fbf4d' }) + path('M0 126 q60 -20 170 -6 V150 H0 z', { fill: '#e3cf8f' });
+    out += rect(46, 74, 30, 22, { fill: '#e8dcc0', stroke: INK, sw: 1.2 }) + poly([[42, 74], [61, 58], [80, 74]], { fill: '#c8432f', stroke: INK, sw: 1.2 });
+    out += line(110, 96, 114, 62, { stroke: '#8a5a3a', sw: 3 }) + path('M114 62 q-18 -6 -24 8 M114 62 q16 -10 26 2 M114 62 q-4 -16 -18 -14 M114 62 q8 -14 20 -10', { stroke: '#2f7d4a', sw: 3 });
+    out += path('M206 104 h92 l-12 22 h-68 z', { fill: '#8a5a3a', stroke: INK, sw: 1.4 }) + line(252, 104, 252, 40, { stroke: INK, sw: 2 }) + poly([[254, 44], [292, 92], [254, 92]], { fill: '#fff', stroke: INK, sw: 1.2 }) + poly([[250, 52], [222, 92], [250, 92]], { fill: '#fff', stroke: INK, sw: 1.2 });
+    ['#e2ae00', '#e2702a', '#fff', '#8a5a3a', '#3a2a22'].forEach(function (c, i) { out += rect(24 + i * 22, 128, 16, 16, { rx: 5, fill: c, stroke: INK, sw: 1.2 }) + line(24 + i * 22, 136, 40 + i * 22, 136, { stroke: INK, sw: 1, opacity: 0.5 }); });
+    return svg(320, 150, 'Острів із будинком і пальмою, вітрильник біля берега, п’ять бочок із товарами', out);
+  }
+  function prRound() {
+    return {
+      svg: ladder('Раунд у «Пуерто-Ріко»', [
+        { t: 'Губернатор обирає роль', s: 'бере монети з неї, діє з перевагою' },
+        { t: 'Усі по колу', s: 'та сама дія, але без переваги' },
+        { t: 'Наступний обирає роль', s: 'з тих, що лишилися' },
+        { t: 'Кінець раунду', s: 'по монеті на три необрані ролі' }
+      ], 'Губернатор ліворуч'),
+      caption: 'Кроки 2 і 3 повторюються, доки кожен не обере по ролі. Перевагу має лише той, хто роль обрав.'
+    };
+  }
+  function prChain() {
+    return {
+      svg: ladder('Від ділянки до переможних очок', [
+        { t: 'Ділянка з робітником', s: 'кукурудзі більше нічого не треба' },
+        { t: 'Виробнича будівля з робітником', s: 'для фруктів, цукру, тютюну й кави' },
+        { t: 'Бочка', s: 'з’являється у фазі Ремісника' },
+        { t: 'Торговий дім або корабель', s: 'монети або переможні очки' }
+      ]),
+      caption: 'Без робітника не працює ні ділянка, ні будівля. Переставляти робітників можна лише у фазі Рекрутера.'
+    };
+  }
+
+  /* ---------- Unita ---------- */
+  function unCover() {
+    var out = rect(20, 14, 280, 122, { rx: 10, fill: '#d9c79a' }) + path('M40 118 H280 V34 H70 V92 H250 V58 H100', { stroke: '#fff', sw: 14, opacity: 0.6 });
+    function comp(x, y, v, c) { var o = ''; v.forEach(function (n, i) { o += pips(x + (i % 2) * 20, y + Math.floor(i / 2) * 20, 18, n, c); }); return o; }
+    out += comp(64, 46, [5, 4, 3, 2], '#2f7d4a') + comp(112, 46, [4, 3, 2, 1], '#c8432f');
+    out += comp(214, 74, [3, 3, 2, 1], '#2463c9');
+    out += arrow(104, 96, 104, 126, { stroke: RED, sw: 2 }) + circ(160, 58, 12, { fill: '#5a3a22', stroke: INK, sw: 1.4 }) + path('M154 64 V56 a6 6 0 0 1 12 0 V64 z', { fill: '#e8dcc0' });
+    return svg(320, 150, 'Спіральний шлях до Воріт і роти з чотирьох кубиків, дві з яких зійшлися в бою', out);
+  }
+  function unFight() {
+    return {
+      svg: ladder('Бій в Unita', [
+        { t: 'Порівняйте передні кубики', s: 'пара навпроти пари' },
+        { t: 'Менший втрачає 1 життя', s: 'нічия: додайте кубики резерву позаду' },
+        { t: 'Зміна лінії фронту', s: 'в обох ротах: передні в резерв, резерв наперед' }
+      ]),
+      caption: 'Кубики резерву життя не втрачають. Активний гравець завжди нападник.'
+    };
+  }
+  function unCost() {
+    return {
+      svg: tableRows([['Крок на 1 клітинку вперед', '1 очко'], ['Клітинка з місцевістю', '2 очки, навіть закрита'], ['Увійти у Ворота', '1 очко, рота знімається'], ['Реорганізація', '1 очко, якщо поруч немає ворогів']], 0, 'На що йдуть три очки руху'),
+      caption: 'Щоходу треба витратити рівно три очки. Назад роти не ходять.'
+    };
+  }
+
+  /* ---------- Хрещений батько ---------- */
+  function gfCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#2a2230' });
+    [[10, 60, 28], [42, 40, 34], [80, 70, 26], [220, 50, 30], [254, 30, 34], [292, 64, 28]].forEach(function (b) { out += rect(b[0], b[1], b[2], 150 - b[1], { fill: '#3d3346' }); for (var y = b[1] + 8; y < 120; y += 14) out += rect(b[0] + 6, y, 5, 6, { fill: '#e2ae00', fo: 0.7 }) + rect(b[0] + b[2] - 11, y, 5, 6, { fill: '#e2ae00', fo: 0.4 }); });
+    out += rect(110, 78, 100, 56, { rx: 6, fill: '#6b4a2f', stroke: '#e8dcc0', sw: 1.5 }) + path('M146 78 v-10 h28 v10', { stroke: '#e8dcc0', sw: 3 }) + rect(110, 100, 100, 5, { fill: '#4a3220' }) + rect(154, 96, 12, 12, { rx: 2, fill: '#e2ae00' });
+    out += rect(120, 60, 34, 18, { fill: '#7fb07a', stroke: '#e8dcc0', sw: 1 }) + rect(160, 56, 34, 18, { fill: '#7fb07a', stroke: '#e8dcc0', sw: 1 }) + txt(137, 73, '5 $', { size: 10, bold: true, fill: '#1f2a2e' }) + txt(177, 69, '3 $', { size: 10, bold: true, fill: '#1f2a2e' });
+    out += ell(160, 36, 34, 6, { fill: '#15121a', stroke: '#e8dcc0', sw: 1 }) + path('M138 36 q2 -22 22 -22 q20 0 22 22 z', { fill: '#15121a', stroke: '#e8dcc0', sw: 1 }) + rect(139, 29, 42, 5, { fill: '#c8432f' });
+    return svg(320, 150, 'Нічне місто, валіза з банкнотами й капелюх із червоною стрічкою', out);
+  }
+  function gfRound() {
+    return {
+      svg: ladder('П’ять фаз раунду', [
+        { t: 'Нова локація', s: 'сині в раундах I–II, червоні далі' },
+        { t: 'Сімейна справа', s: 'по одній дії, доки є фігурки' },
+        { t: 'Війна за райони', s: 'більше впливу: маркер контролю' },
+        { t: 'Підкуп', s: 'ставки з валізи; у раунді IV немає' },
+        { t: 'Данина Донові', s: 'скинь карти до ліміту руки' }
+      ], 'чотири раунди'),
+      caption: 'Між раундами фігурки повертаються до гравців, а сім’я росте: консильєрі з раунду II, спадкоємець із раунду IV.'
+    };
+  }
+  function gfTile() {
+    return {
+      svg: options('Що дає кожна фігурка', [{ t: 'Громило', s: 'низ однієї локації,', s2: 'на якій він стоїть' }, { t: 'Член сім’ї', s: 'верх усіх локацій', s2: 'у сусідніх районах' }]),
+      caption: 'З дії громила власник району теж отримує свою частку. З дії члена сім’ї не отримує нічого.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -3839,7 +4052,8 @@
     'kf-cover': kfCover, 'exp-cover': expCover, 'cc-cover': ccCover, 'hd-cover': hdCover, 'got-cover': gotCover, 'lcg-cover': lcgCover,
     'aby-cover': abyCover, 'ae-cover': aeCover, 'mm-cover': mmCover, 'reb-cover': rebCover, 'mice-cover': miceCover, 'aoi-cover': aoiCover, 'pb-cover': pbCover,
     'set-cover': setCover,
-    'loop-cover': loopCover, 'civ-cover': civCover, 'gol-cover': golCover, 'pld-cover': pldCover, 'ti-cover': tiCover
+    'loop-cover': loopCover, 'civ-cover': civCover, 'gol-cover': golCover, 'pld-cover': pldCover, 'ti-cover': tiCover,
+    'dw-cover': dwCover, 'san-cover': sanCover, 'uc-cover': ucCover, 'wd-cover': wdCover, 'pr-cover': prCover, 'un-cover': unCover, 'gf-cover': gfCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -3885,7 +4099,9 @@
     'reb-round': rebRound, 'reb-track': rebTrack, 'mice-turn': miceTurn, 'mice-cheese': miceCheese, 'aoi-power': aoiPower, 'aoi-build': aoiBuild,
     'pb-turn': pbTurn, 'pb-vote': pbVote, 'set-turn': setTurn, 'set-actions': setActions,
     'loop-turn': loopTurn, 'loop-cost': loopCost, 'civ-row': civRow, 'civ-fight': civFight, 'gol-round': golRound, 'gol-rows': golRows,
-    'pld-round': pldRound, 'pld-cycle': pldCycle, 'ti-tactic': tiTactic, 'ti-strategy': tiStrategy
+    'pld-round': pldRound, 'pld-cycle': pldCycle, 'ti-tactic': tiTactic, 'ti-strategy': tiStrategy,
+    'dw-round': dwRound, 'dw-hurt': dwHurt, 'san-turn': sanTurn, 'san-row': sanRow, 'uc-turn': ucTurn, 'uc-prod': ucProd, 'wd-round': wdRound, 'wd-danger': wdDanger,
+    'pr-round': prRound, 'pr-chain': prChain, 'un-fight': unFight, 'un-cost': unCost, 'gf-round': gfRound, 'gf-tile': gfTile
   };
 
   SG.hasVisual = function (spec) {
