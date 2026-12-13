@@ -3439,6 +3439,205 @@
     };
   }
 
+  /* ---------- Безодня ---------- */
+
+  function abyCover() {
+    var out = rect(20, 12, 280, 126, { rx: 8, fill: '#1f3a66' });
+    [[60, 40, 3], [84, 70, 2], [250, 36, 2.5], [270, 78, 2], [50, 104, 2]].forEach(function (q) { out += circ(q[0], q[1], q[2], { stroke: '#9cc3e6', sw: 1 }); });
+    out += line(160, 28, 160, 122, { stroke: '#e2ae00', sw: 4 }) + path('M136 60 v-24 M184 60 v-24 M136 60 q24 22 48 0', { stroke: '#e2ae00', sw: 4 }) + poly([[160, 18], [154, 32], [166, 32]], { fill: '#e2ae00' }) + poly([[136, 26], [130, 40], [142, 40]], { fill: '#e2ae00' }) + poly([[184, 26], [178, 40], [190, 40]], { fill: '#e2ae00' });
+    out += circ(100, 110, 11, { fill: '#f4f0e6', stroke: INK, sw: 1 }) + circ(96, 106, 3, { fill: '#fff' }) + circ(224, 106, 9, { fill: '#f4f0e6', stroke: INK, sw: 1 }) + circ(221, 103, 2.4, { fill: '#fff' });
+    out += path('M40 134 q10 -26 4 -44', { stroke: '#3f9a4f', sw: 4 }) + path('M282 134 q-12 -22 -2 -40', { stroke: '#3f9a4f', sw: 4 });
+    return svg(320, 150, 'Золотий тризуб у морській глибині, поруч перлини й водорості', out);
+  }
+  function abyTurn() {
+    return {
+      svg: ladder('Хід у «Безодні»', [
+        { t: 'Двірські інтриги', s: 'за бажанням: перлина за нового лорда у Дворі' },
+        { t: 'Одна дія', s: 'Глибини, Рада або найняти лорда' },
+        { t: 'Контроль місцин', s: 'маєш три ключі: бери місцину' }
+      ]),
+      caption: 'Союзники з Глибин і Ради йдуть у руку. Ними платять за лордів, а лорди дають очки впливу й ключі.'
+    };
+  }
+  function abyExplore() {
+    return {
+      svg: tableRows([['Союзника хтось купив', 'перлини тобі, тягни далі'], ['Союзника ніхто не взяв', 'візьми або тягни далі'], ['Чудовисько', 'бийся або тягни далі'], ['Остання комірка', 'бери чи бийся, +1 перлина']], 0, 'Що робити з кожною картою з Глибин'),
+      caption: 'Взяв союзника собі чи переміг чудовисько: хід закінчено. Усе, що лишилося в Глибинах, іде в Раду.'
+    };
+  }
+
+  /* ---------- Кінець віків ---------- */
+
+  function aeCover() {
+    var out = rect(20, 12, 280, 126, { rx: 8, fill: '#241a3a' });
+    out += ell(160, 72, 44, 54, { fill: '#7a5bb5', opacity: 0.5 }) + ell(160, 72, 30, 40, { fill: '#b79aee', opacity: 0.7 }) + ell(160, 72, 14, 22, { fill: '#fff' });
+    out += path('M116 72 q-30 -8 -50 10 M204 72 q30 -8 50 10 M150 22 q-6 -8 -18 -6 M170 122 q8 8 20 6', { stroke: '#b79aee', sw: 2 });
+    out += gem(64, 108, '#e2ae00') + gem(86, 116, '#c8432f') + gem(236, 112, '#3f9a4f') + gem(258, 104, '#6fa8cf');
+    out += poly([[30, 138], [30, 118], [40, 118], [40, 108], [52, 108], [52, 124], [62, 124], [62, 138]], { fill: '#5c6470' });
+    return svg(320, 150, 'Сяйливий портал у темряві, поруч самоцвіти й вежа міста', out);
+  }
+  function aeTurn() {
+    return {
+      svg: ladder('Хід мага', [
+        { t: 'Фаза активації', s: 'розрядж заклинання, підготовлені раніше' },
+        { t: 'Основна фаза', s: 'грай карти, купуй, зміцнюй портали' },
+        { t: 'Фаза добору', s: 'карти на скид у своєму порядку; добери до п’яти' }
+      ]),
+      caption: 'Скид не тасують: порядок, у якому ти кладеш карти, і є порядок, у якому вони повернуться.'
+    };
+  }
+  function aePortal() {
+    return {
+      svg: flow('Стани порталу', [
+        { t: 'Закритий', s: 'зміцнюй за етер' }, { t: 'Зміцнений', s: 'одне заклинання' }, { t: 'Відкритий', s: 'до кінця гри' }
+      ]),
+      caption: 'Кожне зміцнення повертає жетон на чверть оберту й здешевлює відкриття. Заклинання діє щонайраніше наступного ходу.'
+    };
+  }
+
+  /* ---------- MIND MGMT ---------- */
+
+  function mmCover() {
+    var out = '', c = ['#e0c98a', '#d9c79a', '#c9b382'];
+    for (var i = 0; i < 20; i++) out += rect(60 + (i % 5) * 40, 14 + Math.floor(i / 5) * 31, 38, 29, { rx: 3, fill: c[(i * 7) % 3] });
+    out += path('M82 60 h40 v31 h40 v-31 h40', { stroke: '#c8432f', sw: 3, opacity: 0.7 }) + txt(202, 66, '?', { size: 22, bold: true, fill: '#c8432f' });
+    out += pawn(80, 132, '#2463c9', 0.75) + pawn(240, 44, '#3f9a4f', 0.75) + pawn(120, 132, '#e9a400', 0.75) + pawn(240, 132, '#7a5bb5', 0.75);
+    return svg(320, 150, 'Мапа міста з клітинок, червоний слід вербувальника зі знаком питання і чотири агенти', out);
+  }
+  function mmRound() {
+    return {
+      svg: ladder('Раунд у MIND MGMT', [
+        { t: 'Вербувальник', s: 'одна дія; час на білу клітинку' },
+        { t: 'Двоє агентів', s: 'рух до двох клітинок і одна дія кожному' },
+        { t: 'Вербувальник', s: 'одна дія; червона клітинка: оголоси новобранців' },
+        { t: 'Двоє інших агентів', s: 'рух і дія' }
+      ]),
+      caption: 'У навчальній місії гра триває до 14:00: це п’ять раундів, і в останньому вербувальникові досить одного ходу.'
+    };
+  }
+  function mmClue() {
+    return {
+      svg: flow('Від запитання до точної години', [
+        { t: 'Розпитування', s: 'про особливість' }, { t: 'Жетон сліду', s: 'він тут був' }, { t: 'Розкриття', s: 'і о котрій' }
+      ]),
+      caption: 'Слід каже лише «був». Агент, що прийшов до сліду й розкрив його, дізнається годину. Далі лишається порахувати кроки.'
+    };
+  }
+
+  /* ---------- Зоряні війни: Повстання ---------- */
+
+  function rebCover() {
+    var out = rect(20, 12, 280, 126, { rx: 8, fill: '#14141f' });
+    [[44, 30], [90, 120], [150, 24], [284, 40], [270, 124], [200, 110], [60, 86]].forEach(function (q) { out += circ(q[0], q[1], 1.2, { fill: '#fff' }); });
+    out += circ(214, 66, 40, { fill: '#8d98a3', stroke: '#c9ced6', sw: 1.5 }) + circ(200, 50, 10, { fill: '#6d7a86', stroke: '#4a525c', sw: 1.5 }) + line(174, 68, 254, 68, { stroke: '#4a525c', sw: 2 });
+    [[70, 60], [96, 84], [58, 104]].forEach(function (q) { out += line(q[0] - 12, q[1], q[0] + 12, q[1], { stroke: '#c8432f', sw: 2.5 }) + line(q[0] - 9, q[1] - 7, q[0] + 5, q[1] + 7, { stroke: '#f4ead2', sw: 2 }) + line(q[0] - 9, q[1] + 7, q[0] + 5, q[1] - 7, { stroke: '#f4ead2', sw: 2 }); });
+    return svg(320, 150, 'Бойова станція серед зірок і три маленькі винищувачі, що летять до неї', out);
+  }
+  function rebRound() {
+    return {
+      svg: ladder('Раунд у «Повстанні»', [
+        { t: 'Фаза призначень', s: 'лідери на місії, долілиць' },
+        { t: 'Фаза наказів', s: 'по черзі: активувати систему або відкрити місію' },
+        { t: 'Фаза відновлення', s: 'лідери назад, нові карти, час +1, будівництво' }
+      ]),
+      caption: 'Лідер, зайнятий місією, не може ні рухати війська, ні заважати суперникові. Тож кожного доводиться обирати, на що витратити.'
+    };
+  }
+  function rebTrack() {
+    var out = line(20, 40, 320, 40, { sw: 2 });
+    for (var i = 1; i <= 16; i++) { var x = 20 + (i - 1) * 20; out += line(x, 34, x, 46, { sw: 1.2 }); if (i === 1 || i === 14 || i === 16 || i === 7) out += txt(x, 62, i, { size: 10 }); }
+    out += circ(20, 40, 8, { fill: '#1f2a2e', stroke: CARD, sw: 1.5 }) + arrow(32, 22, 72, 22, { head: 7 }) + txt(52, 14, 'час', { size: 10.5, bold: true });
+    out += circ(280, 40, 8, { fill: '#c8432f', stroke: CARD, sw: 1.5 }) + arrow(268, 22, 228, 22, { stroke: '#c8432f', head: 7 }) + txt(248, 14, 'репутація', { size: 10.5, bold: true, fill: '#c8432f' });
+    out += txt(170, 84, 'зустрілись на одній клітинці: повстанці перемогли', { size: 10.5, opacity: 0.85 });
+    return {
+      svg: svg(340, 94, 'Трек часу: жетон часу йде від 1 праворуч, жетон репутації від 14 ліворуч', out),
+      caption: 'Час іде сам, на клітинку за раунд. Репутацію рухають виконані цілі повстанців. Імперії треба встигнути раніше.'
+    };
+  }
+
+  /* ---------- Мишачі оповідки ---------- */
+
+  function miceCover() {
+    var out = poly([[200, 124], [262, 124], [262, 92], [224, 78]], { fill: '#e2ae00', stroke: INK, sw: 1.5 }) + circ(236, 104, 5, { fill: '#c99700' }) + circ(252, 114, 3.5, { fill: '#c99700' }) + circ(228, 116, 3, { fill: '#c99700' });
+    out += ell(130, 104, 30, 22, { fill: '#9a8a7a', stroke: INK, sw: 1.5 }) + circ(162, 82, 16, { fill: '#9a8a7a', stroke: INK, sw: 1.5 }) + circ(152, 68, 8, { fill: '#c9b0a0', stroke: INK, sw: 1.2 }) + circ(172, 68, 8, { fill: '#c9b0a0', stroke: INK, sw: 1.2 }) + circ(168, 80, 2, { fill: INK }) + circ(178, 86, 2, { fill: '#c8432f' });
+    out += path('M100 108 q-30 6 -40 -18', { stroke: '#9a8a7a', sw: 3 }) + line(150, 104, 190, 60, { sw: 3, stroke: '#c9ced6' }) + line(176, 68, 186, 78, { sw: 3, stroke: '#8a5a3a' }) + poly([[112, 86], [148, 86], [140, 110], [120, 110]], { fill: '#2463c9', stroke: INK, sw: 1.2 });
+    out += line(40, 126, 280, 126, { sw: 2 });
+    return svg(320, 150, 'Мишеня в синьому плащі з маленьким мечем біля шматка сиру', out);
+  }
+  function miceTurn() {
+    return {
+      svg: flow('Хід мишки', [
+        { t: 'Кубик дій', s: 'число на рух' }, { t: 'Рух', s: 'на суму кроків' }, { t: 'Дія', s: 'одна за хід' }
+      ]),
+      caption: 'Рух і дію можна поміняти місцями. Допоміжні дії (обмін, зміна спорядження, новий рівень) роблять будь-коли, по разу за хід.'
+    };
+  }
+  function miceCheese() {
+    return {
+      svg: flow('Сирне колесо посіпак', [
+        { t: 'Сир посіпак', s: 'на колесо' }, { t: 'Шість шматків', s: 'випробування' }, { t: 'Годинник', s: '+1 сторінка' }
+      ]),
+      caption: 'Що довше ви тупцюєте, то швидше спливає час розділу. Колесо росте навіть тоді, коли на полі немає жодного посіпаки.'
+    };
+  }
+
+  /* ---------- Ера інновацій ---------- */
+
+  function aoiCover() {
+    var out = '', cols = ['#b5523b', '#e0a82e', '#8a6a4a', '#2f6fc4', '#2f7d4a', '#9a948a', '#d9c79a'];
+    var pos = [[100, 44], [140, 44], [180, 44], [220, 44], [80, 78], [120, 78], [160, 78], [200, 78], [240, 78], [100, 112], [140, 112], [180, 112], [220, 112]];
+    pos.forEach(function (q, i) { out += hex(q[0], q[1], 22, { fill: cols[i % 7], stroke: CARD, sw: 2 }); });
+    out += house(120, 78, '#fff', INK) + house(160, 78, '#fff', INK) + rect(192, 68, 16, 18, { fill: '#fff', stroke: INK, sw: 1.5 }) + poly([[190, 68], [200, 56], [210, 68]], { fill: '#fff', stroke: INK, sw: 1.5 }) + house(140, 112, '#1f2a2e') + house(220, 44, '#1f2a2e');
+    return svg(320, 150, 'Гекси семи видів місцевості з білими й чорними будівлями', out);
+  }
+  function aoiPower() {
+    return {
+      svg: flow('Три чаші сили', [
+        { t: 'Чаша I', s: 'порожні фішки' }, { t: 'Чаша II', s: 'на півдорозі' }, { t: 'Чаша III', s: 'звідси платиш' }
+      ], 'витрачена сила повертається в чашу I'),
+      caption: 'Отримуючи силу, пересувай фішки з I у II, а коли чаша I порожня, з II у III. Платити можна лише з чаші III.'
+    };
+  }
+  function aoiBuild() {
+    return {
+      svg: tableRows([['Майстерня → гільдія', '2 знаряддя, 6 монет'], ['Гільдія → палац', '4 знаряддя, 6 монет'], ['Гільдія → школа', '3 знаряддя, 5 монет'], ['Школа → університет', '5 знарядь, 8 монет']], 0, 'Ціна модернізації будівель'),
+      caption: 'Гільдія коштує лише 3 монети, якщо поруч стоїть чужа будівля. Школа й університет дають жетон компетентності.'
+    };
+  }
+
+  /* ---------- Planet B ---------- */
+
+  function pbCover() {
+    var out = circ(120, 76, 50, { fill: '#7a5bb5', stroke: INK, sw: 1.5 }) + ell(120, 76, 70, 14, { stroke: '#e2ae00', sw: 4 }) + path('M82 50 q20 -14 44 -6 q-10 18 -30 16 z', { fill: '#3f9a4f' }) + path('M118 96 q24 -10 40 4 q-18 18 -36 8 z', { fill: '#3f9a4f' });
+    out += rect(214, 70, 64, 44, { rx: 5, fill: '#8a5a3a', stroke: INK, sw: 1.5 }) + path('M234 70 v-10 h24 v10', { stroke: INK, sw: 3 }) + rect(240, 86, 12, 10, { rx: 2, fill: '#e2ae00', stroke: INK, sw: 1 });
+    out += rect(222, 22, 46, 30, { rx: 3, fill: '#fff', stroke: INK, sw: 1.5 }) + path('M232 36 l7 8 l16 -16', { stroke: '#3f9a4f', sw: 4 });
+    return svg(320, 150, 'Планета з кільцем, валіза й виборчий бюлетень із галочкою', out);
+  }
+  function pbTurn() {
+    return {
+      svg: ladder('Хід у Planet B', [
+        { t: 'Угода', s: 'валіза біля жетона конгломерату' },
+        { t: 'Дії комірки', s: 'усі, в будь-якому порядку; і дія посади' },
+        { t: 'Кінець ходу', s: 'добери споруди до трьох, відкрий новину' },
+        { t: 'Обмін', s: 'якщо валіза лягла на найнижче місце' },
+        { t: 'Вибори', s: 'якщо маркер виборів дійшов до кінця' }
+      ]),
+      caption: 'Продавати ресурси й купувати жетони виробництва можна будь-коли у свій хід.'
+    };
+  }
+  function pbVote() {
+    return {
+      svg: ladder('Вибори', [
+        { t: 'Повернення трудяг', s: 'із повністю заповнених робочих зон' },
+        { t: 'Настрої', s: 'добрі дають баблоси й голоси, погані забирають' },
+        { t: 'Торбинка', s: 'тягніть голоси по черзі, доки не спорожніє' },
+        { t: 'Посади', s: 'Президент 25, Прем’єр 10, Л.А.М.А. 3, Д.Р.О.Н.Т. 1' },
+        { t: 'Після виборів', s: 'голоси Президента в його запас, решта в торбинку' }
+      ]),
+      caption: 'Посада дає не лише очки одразу, а й обов’язкову дію щоходу, аж до наступних виборів.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -3455,7 +3654,8 @@
     'sw-cover': swCover, 'si-cover': siCover, 'ist-cover': istCover, 'hw-cover': hwCover,
     'ufs-cover': ufsCover, 'tz-cover': tzCover, 'bb-cover': bbCover, 'gt-cover': gtCover, 'sf-cover': sfCover, 'wv-cover': wvCover,
     'px-cover': pxCover, 'br-cover': brCover, 'ish-cover': ishCover, 'bar-cover': barCover, 'nem-cover': nemCover, 'and-cover': andCover,
-    'kf-cover': kfCover, 'exp-cover': expCover, 'cc-cover': ccCover, 'hd-cover': hdCover, 'got-cover': gotCover, 'lcg-cover': lcgCover
+    'kf-cover': kfCover, 'exp-cover': expCover, 'cc-cover': ccCover, 'hd-cover': hdCover, 'got-cover': gotCover, 'lcg-cover': lcgCover,
+    'aby-cover': abyCover, 'ae-cover': aeCover, 'mm-cover': mmCover, 'reb-cover': rebCover, 'mice-cover': miceCover, 'aoi-cover': aoiCover, 'pb-cover': pbCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -3496,7 +3696,10 @@
     'px-actions': pxActions, 'px-theory': pxTheory, 'br-epoch': brEpoch, 'br-pillage': brPillage, 'ish-turn': ishTurn, 'ish-can': ishCan,
     'bar-round': barRound, 'bar-chain': barChain, 'nem-round': nemRound, 'nem-noise': nemNoise, 'and-turn': andTurn, 'and-battle': andBattle,
     'kf-season': kfSeason, 'kf-use': kfUse, 'exp-strip': expStrip, 'exp-area': expArea, 'cc-month': ccMonth, 'cc-dice': ccDice,
-    'hd-move': hdMove, 'hd-deliver': hdDeliver, 'got-round': gotRound, 'got-orders': gotOrders, 'lcg-round': lcgRound, 'lcg-quest': lcgQuest
+    'hd-move': hdMove, 'hd-deliver': hdDeliver, 'got-round': gotRound, 'got-orders': gotOrders, 'lcg-round': lcgRound, 'lcg-quest': lcgQuest,
+    'aby-turn': abyTurn, 'aby-explore': abyExplore, 'ae-turn': aeTurn, 'ae-portal': aePortal, 'mm-round': mmRound, 'mm-clue': mmClue,
+    'reb-round': rebRound, 'reb-track': rebTrack, 'mice-turn': miceTurn, 'mice-cheese': miceCheese, 'aoi-power': aoiPower, 'aoi-build': aoiBuild,
+    'pb-turn': pbTurn, 'pb-vote': pbVote
   };
 
   SG.hasVisual = function (spec) {
