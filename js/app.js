@@ -65,6 +65,11 @@
     }).join('') + '</div>';
   }
 
+  function playersLabel(game) {
+    var a = game.players[0], b = game.players[1];
+    return a === b ? a + ' ' + plural(a, 'гравець', 'гравці', 'гравців') : a + '–' + b + ' гравців';
+  }
+
   function weightPips(n) {
     var out = '';
     for (var i = 1; i <= 5; i++) out += '<i class="' + (i <= n ? 'on' : '') + '"></i>';
@@ -150,7 +155,7 @@
 
   function gameBox(game) {
     var steps = stepsBeforeFirstTurn(game);
-    return '<a class="box" href="#' + game.id + '" style="--tint:' + esc(game.tint) + '">' +
+    return '<a class="box" href="#' + game.id + '" data-name="' + esc((game.title + ' ' + game.original).toLowerCase()) + '" style="--tint:' + esc(game.tint) + '">' +
       '<span class="box-spine" aria-hidden="true"></span>' +
       '<span class="box-main">' +
       (game.cover ? '<span class="box-cover">' + SG.cover(game.cover) + '</span>' : '') +
@@ -160,7 +165,7 @@
         '<span class="box-title">' + esc(game.title) + '</span>' +
         '<span class="box-blurb">' + esc(game.blurb) + '</span>' +
         '<span class="box-meta">' +
-          '<span>' + game.players[0] + '–' + game.players[1] + ' гравців</span>' +
+          '<span>' + playersLabel(game) + '</span>' +
           '<span>' + esc(game.time) + '</span>' +
           '<span class="box-weight">' + weightPips(game.weight) + esc(game.weightLabel) + '</span>' +
         '</span>' +
@@ -169,6 +174,20 @@
       '<span class="box-go" aria-hidden="true">→</span>' +
       '</span></span>' +
       '</a>';
+  }
+
+  var searchQuery = '';
+
+  function applySearch() {
+    var q = searchQuery.trim().toLowerCase(), shown = 0;
+    var boxes = app.querySelectorAll('.box');
+    for (var i = 0; i < boxes.length; i++) {
+      var ok = !q || boxes[i].getAttribute('data-name').indexOf(q) !== -1;
+      boxes[i].hidden = !ok;
+      if (ok) shown++;
+    }
+    var empty = app.querySelector('.search-empty');
+    if (empty) empty.hidden = shown > 0;
   }
 
   function viewHome() {
@@ -194,7 +213,10 @@
       '</section>' +
       '<section class="section" id="games">' +
         '<h2>Яка гра лежить перед вами?</h2>' +
+        '<label class="search" for="game-search"><span class="search-label">Пошук серед ' + SG.games.length + ' ' + plural(SG.games.length, 'гри', 'ігор', 'ігор') + '</span>' +
+        '<input id="game-search" type="search" autocomplete="off" placeholder="Назва українською або англійською" value="' + esc(searchQuery) + '"></label>' +
         '<div class="boxes">' + SG.games.map(gameBox).join('') + '</div>' +
+        '<p class="search-empty" hidden>Такої гри тут поки немає.</p>' +
       '</section>' +
       '<section class="section">' +
         '<h2>Як це працює</h2>' +
@@ -206,6 +228,7 @@
       '</section>' +
       footer() +
       '</div>';
+    applySearch();
   }
 
   function footer() {
@@ -253,7 +276,7 @@
         '<h1>' + esc(game.title) + '</h1>' +
         '<p class="lead">' + esc(game.blurb) + '</p>' +
         '<p class="chips">' +
-          '<span>' + game.players[0] + '–' + game.players[1] + ' гравців</span>' +
+          '<span>' + playersLabel(game) + '</span>' +
           '<span>' + esc(game.time) + '</span>' +
           '<span>' + esc(game.age) + '</span>' +
           '<span>' + weightPips(game.weight) + 'складність: ' + esc(game.weightLabel) + '</span>' +
@@ -495,6 +518,12 @@
       lastDir = 'fwd';
       render();
     }
+  });
+
+  app.addEventListener('input', function (e) {
+    if (e.target.id !== 'game-search') return;
+    searchQuery = e.target.value;
+    applySearch();
   });
 
   app.addEventListener('submit', function (e) {

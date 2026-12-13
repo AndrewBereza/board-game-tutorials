@@ -1284,12 +1284,209 @@
     };
   }
 
+
+  /* ---------- перша пачка з каталогу: УНО, Дуель, Доббл, Каркасон, Листи, Шл#к, Токіо ---------- */
+
+  var UNO = { r: '#d8412f', y: '#e9b400', g: '#3f9a4f', b: '#2463c9', k: '#1f2a2e' };
+  function unoCard(x, y, color, label, w, h) {
+    w = w || 40; h = h || 58;
+    return rect(x, y, w, h, { rx: 6, fill: color, stroke: CARD, sw: 2 }) +
+      ell(x + w / 2, y + h / 2, w * 0.36, h * 0.38, { fill: '#fff' }) +
+      txt(x + w / 2, y + h / 2 + 6, label, { size: 17, bold: true, fill: color === UNO.y ? '#8a6a00' : color });
+  }
+
+  function unoCover() {
+    var out = '';
+    out += unoCard(54, 50, UNO.b, '3') + unoCard(92, 40, UNO.g, '9') + unoCard(130, 34, UNO.r, '7') + unoCard(168, 40, UNO.y, '+2') ;
+    out += rect(214, 46, 44, 62, { rx: 6, fill: UNO.k, stroke: CARD, sw: 2 });
+    out += path('M236 77 L236 58 A19 19 0 0 1 255 77 Z', { fill: UNO.r }) + path('M236 77 L255 77 A19 19 0 0 1 236 96 Z', { fill: UNO.b }) + path('M236 77 L236 96 A19 19 0 0 1 217 77 Z', { fill: UNO.g }) + path('M236 77 L217 77 A19 19 0 0 1 236 58 Z', { fill: UNO.y });
+    return svg(320, 150, 'Віяло кольорових карт із числами та чорна карта зміни кольору', out);
+  }
+
+  function unoMatch() {
+    var out = txt(48, 16, 'на столі', { size: 10.5, opacity: 0.7 }) + unoCard(28, 24, UNO.r, '7');
+    out += arrow(80, 53, 104, 53, { head: 6 });
+    out += unoCard(116, 24, UNO.r, '2') + mark(true, 152, 28);
+    out += unoCard(166, 24, UNO.g, '7') + mark(true, 202, 28);
+    out += rect(216, 24, 40, 58, { rx: 6, fill: UNO.k, stroke: CARD, sw: 2 }) + circ(236, 53, 12, { fill: UNO.y }) + path('M236 53 L236 41 A12 12 0 0 1 248 53 Z', { fill: UNO.r }) + path('M236 53 L248 53 A12 12 0 0 1 236 65 Z', { fill: UNO.b }) + path('M236 53 L236 65 A12 12 0 0 1 224 53 Z', { fill: UNO.g }) + mark(true, 252, 28);
+    out += unoCard(272, 24, UNO.b, '3') + mark(false, 308, 28);
+    out += txt(136, 100, 'той самий', { size: 10 }) + txt(136, 112, 'колір', { size: 10 });
+    out += txt(186, 100, 'те саме', { size: 10 }) + txt(186, 112, 'число', { size: 10 });
+    out += txt(236, 100, 'чорна', { size: 10 }) + txt(236, 112, 'завжди', { size: 10 });
+    out += txt(292, 100, 'не', { size: 10 }) + txt(292, 112, 'пасує', { size: 10 });
+    return {
+      svg: svg(340, 122, 'На червону сімку можна покласти червону карту, будь-яку сімку або чорну карту', out),
+      caption: 'Класти можна карту того самого кольору, з тим самим числом чи символом або чорну. Нічого не пасує? Береш карту з колоди.'
+    };
+  }
+
+  var AGE = { brown: '#8a5a3c', grey: '#8d8f98', blue: '#2f6fc4', green: '#3f9a4f', yellow: '#e2ae00', red: '#c8432f' };
+  function smallCard(x, y, color, hidden) {
+    return rect(x, y, 26, 34, { rx: 3, fill: hidden ? '#cfcabb' : '#fff', stroke: INK, sw: 1 }) + (hidden ? '' : rect(x + 2, y + 2, 22, 8, { rx: 1.5, fill: color }));
+  }
+  function pyramid(x0, y0, highlight) {
+    var out = '', cols = ['brown', 'grey', 'blue', 'green', 'yellow', 'red'], k = 0;
+    [2, 3, 4, 5, 6].forEach(function (n, r) {
+      for (var i = 0; i < n; i++) {
+        var x = x0 - n * 15 + i * 30 + 2, y = y0 + r * 19, hidden = r % 2 === 1;
+        out += smallCard(x, y, AGE[cols[k++ % 6]], hidden);
+        if (highlight && r === 4) out += rect(x - 1.5, y - 1.5, 29, 37, { rx: 4, stroke: GREEN, sw: 2.5 });
+      }
+    });
+    return out;
+  }
+
+  function duelCover() {
+    return svg(320, 150, 'Піраміда карт епохи: відкриті й закриті ряди', pyramid(160, 18, false));
+  }
+  function duelAccess() {
+    var out = pyramid(120, 10, true);
+    out += rect(232, 30, 16, 16, { rx: 3, stroke: GREEN, sw: 2.5 }) + txt(254, 43, 'можна брати', { anchor: 'start', size: 11 });
+    out += rect(232, 60, 16, 16, { rx: 3, fill: '#cfcabb', stroke: INK, sw: 1 }) + txt(254, 73, 'долілиць', { anchor: 'start', size: 11 });
+    out += txt(232, 104, 'карта звільняється,', { anchor: 'start', size: 10, opacity: 0.7 }) + txt(232, 117, 'коли забрали обидві,', { anchor: 'start', size: 10, opacity: 0.7 }) + txt(232, 130, 'що лежали на ній', { anchor: 'start', size: 10, opacity: 0.7 });
+    return {
+      svg: svg(340, 142, 'Брати можна лише карти, не накриті іншими', out),
+      caption: 'Брати можна лише карту, яку не накриває жодна інша. Закриту карту перевертають, щойно вона звільнилася.'
+    };
+  }
+  function duelWins() {
+    return {
+      svg: ladder('Три шляхи до перемоги', [
+        { t: 'Військова перевага', s: 'маркер Конфлікту в столиці суперника: гру закінчено' },
+        { t: 'Наукова перевага', s: '6 різних наукових символів: гру закінчено' },
+        { t: 'За очками', s: 'інакше після ІІІ Епохи рахуєте переможні бали' }
+      ]),
+      caption: 'Стежте за суперником: і військова, і наукова перевага закінчують гру тієї ж миті.'
+    };
+  }
+
+  function dobSymbol(kind, x, y, s, color) {
+    if (kind === 'circle') return circ(x, y, s, { fill: color });
+    if (kind === 'square') return rect(x - s, y - s, s * 2, s * 2, { rx: 2, fill: color });
+    if (kind === 'tri') return poly([[x, y - s * 1.2], [x + s * 1.1, y + s * 0.9], [x - s * 1.1, y + s * 0.9]], { fill: color });
+    if (kind === 'diamond') return poly([[x, y - s * 1.3], [x + s, y], [x, y + s * 1.3], [x - s, y]], { fill: color });
+    if (kind === 'ring') return circ(x, y, s, { stroke: color, sw: 3.5 });
+    return line(x - s, y - s, x + s, y + s, { stroke: color, sw: 4 }) + line(x - s, y + s, x + s, y - s, { stroke: color, sw: 4 });
+  }
+  function dobCard(cx, cy, list, hi) {
+    var out = circ(cx, cy, 50, { fill: '#fff', stroke: INK, sw: 1.5 });
+    list.forEach(function (it, i) {
+      var a = Math.PI * 2 * i / (list.length - 1), x = i === 0 ? cx : cx + 31 * Math.cos(a), y = i === 0 ? cy : cy + 31 * Math.sin(a);
+      if (it[0] === hi) out += circ(x, y, 15, { stroke: GREEN, sw: 2.5 });
+      out += dobSymbol(it[0], x, y, it[2] || 8, it[1]);
+    });
+    return out;
+  }
+  function dobPairBody() {
+    return dobCard(92, 70, [['tri', '#e2ae00', 9], ['circle', '#d8412f'], ['square', '#2463c9'], ['diamond', '#7a3fb8'], ['ring', '#3f9a4f'], ['cross', '#1f2a2e', 7], ['circle', '#e07a1f', 6]], 'diamond') +
+      dobCard(228, 70, [['ring', '#d8412f', 9], ['square', '#3f9a4f', 7], ['cross', '#2463c9', 7], ['diamond', '#7a3fb8', 10], ['tri', '#1f2a2e', 7], ['circle', '#2f8fa8', 6], ['square', '#e9a400', 6]], 'diamond');
+  }
+  function dobCover() { return svg(320, 140, 'Дві круглі картки з символами, один символ спільний', dobPairBody()); }
+  function dobPair() {
+    return {
+      svg: svg(320, 140, 'Дві картки, на яких збігається рівно один символ', dobPairBody()),
+      caption: 'На будь-яких двох картках збігається рівно одне зображення. Воно може бути різного розміру, але форма й колір ті самі.'
+    };
+  }
+
+  function carcTile(x, y, kind) {
+    var s = 46, out = rect(x, y, s, s, { rx: 3, fill: '#8fbf4d', stroke: CARD, sw: 1.5 });
+    if (kind === 'road') out += rect(x, y + s / 2 - 4, s, 8, { fill: '#e9dcb5' });
+    if (kind === 'turn') out += path('M' + x + ' ' + (y + s / 2) + ' Q' + (x + s / 2) + ' ' + (y + s / 2) + ' ' + (x + s / 2) + ' ' + (y + s), { stroke: '#e9dcb5', sw: 8 });
+    if (kind === 'city') out += path('M' + x + ' ' + y + ' H' + (x + s) + ' Q' + (x + s / 2) + ' ' + (y + s * 0.75) + ' ' + x + ' ' + y + ' Z', { fill: '#b5743b' });
+    if (kind === 'cityfull') out += rect(x + 1, y + 1, s - 2, s - 2, { rx: 3, fill: '#b5743b' });
+    if (kind === 'cloister') out += rect(x + 15, y + 17, 16, 14, { fill: '#c8432f' }) + poly([[x + 13, y + 17], [x + 23, y + 8], [x + 33, y + 17]], { fill: '#8a5a3c' });
+    return out;
+  }
+  function carcCover() {
+    var out = carcTile(66, 28, 'city') + carcTile(112, 28, 'cityfull') + carcTile(158, 28, 'road') + carcTile(204, 28, 'cloister');
+    out += carcTile(66, 74, 'road') + carcTile(112, 74, 'turn') + carcTile(158, 74, 'city') + carcTile(204, 74, 'road');
+    out += pawn(135, 62, '#d8412f', 0.8) + pawn(227, 60, '#2463c9', 0.8) + pawn(90, 104, '#e9a400', 0.8);
+    return svg(320, 150, 'Плитки з дорогами, містом і монастирем та фігурки підданців', out);
+  }
+  function carcScore() {
+    var out = '', rows = [['road', 'Дорога', '1 очко за плитку'], ['cityfull', 'Місто', '2 очки за плитку та герб'], ['cloister', 'Монастир', '9 очок, коли оточений'], ['', 'Поле', '3 очки за кожне завершене місто поруч']];
+    rows.forEach(function (r, i) {
+      var y = 6 + i * 40;
+      out += carcTile(10, y - 5, r[0]).replace(/width="46" height="46"/, 'width="46" height="46"');
+      out += txt(70, y + 16, r[1], { anchor: 'start', size: 12, bold: true }) + txt(70, y + 31, r[2], { anchor: 'start', size: 10.5, opacity: 0.75 });
+    });
+    return {
+      svg: svg(340, 170, 'Очки за дорогу, місто, монастир і поле', out),
+      caption: 'Дороги, міста й монастирі приносять очки, щойно завершені, і підданець повертається до вас. Поля рахують лише наприкінці гри.'
+    };
+  }
+
+  function loveCover() {
+    var out = rect(70, 40, 110, 74, { rx: 6, fill: '#fff', stroke: INK, sw: 1.5 }) + path('M70 42 L125 84 L180 42', { stroke: INK, sw: 1.5 });
+    out += circ(125, 88, 13, { fill: '#c2447e', stroke: CARD, sw: 2 }) + path('M125 95 l-7 -8 a4 4 0 0 1 7 -4 a4 4 0 0 1 7 4 z', { fill: '#fff' });
+    out += rect(200, 28, 56, 82, { rx: 7, fill: '#fff', stroke: INK, sw: 1.5 }) + circ(214, 42, 9, { fill: '#c2447e' }) + txt(214, 46.5, '9', { size: 12, bold: true, fill: '#fff' }) + rect(208, 58, 40, 30, { rx: 4, fill: INK, fo: 0.08 });
+    return svg(320, 150, 'Конверт із сургучевою печаткою та карта персонажа з числом', out);
+  }
+  function loveTurn() {
+    return {
+      svg: flow('Хід: взяти карту з колоди, зіграти одну з двох', [
+        { t: 'Візьми карту', s: 'тепер у руці дві' }, { t: 'Зіграй одну', s: 'виконай її властивість' }
+      ], 'хід наступного гравця'),
+      caption: 'У руці завжди одна карта. Береш другу, одну з двох граєш перед собою горілиць, і її властивість спрацьовує.'
+    };
+  }
+
+  function ntCard(x, y, n) {
+    return rect(x, y, 44, 62, { rx: 6, fill: '#fff', stroke: INK, sw: 1.5 }) + txt(x + 22, y + 38, n, { size: 19, bold: true });
+  }
+  function chip(x, y) { return circ(x, y, 7, { fill: RED, stroke: CARD, sw: 1.5 }); }
+  function ntCover() {
+    var out = '';
+    for (var i = 2; i >= 0; i--) out += rect(84 + i * 3, 42 - i * 3, 50, 70, { rx: 6, fill: '#3a4a5a', stroke: CARD, sw: 1.5 });
+    out += ntCard(164, 40, '24') + chip(174, 112) + chip(190, 116) + chip(206, 111);
+    out += chip(248, 96) + chip(262, 104) + chip(244, 112);
+    return svg(320, 150, 'Колода, відкрита карта з числом 24 і червоні фішки на ній', out);
+  }
+  function ntRuns() {
+    var out = ntCard(10, 14, '24') + ntCard(58, 14, '25') + ntCard(106, 14, '26') + ntCard(174, 14, '31');
+    out += rect(6, 10, 52, 70, { rx: 8, stroke: GREEN, sw: 2.5 });
+    out += txt(80, 96, 'ряд: рахується лише 24', { size: 10.5 }) + txt(196, 96, '31', { size: 10.5 });
+    out += chip(252, 36) + chip(270, 36) + chip(288, 36) + chip(261, 54) + chip(279, 54);
+    out += txt(270, 96, 'фішки: −5', { size: 10.5 });
+    out += txt(170, 122, '24 + 31 − 5 = 50 штрафних балів', { size: 12, bold: true });
+    return {
+      svg: svg(340, 132, 'Підрахунок: із ряду сусідніх карт рахується лише найменша, фішки віднімаються', out),
+      caption: 'Карти з числами поспіль утворюють ряд, і з нього рахується лише найменша. Кожна фішка, що залишилась, знімає один бал. У кого балів найменше, той переміг.'
+    };
+  }
+
+  function kotCover() {
+    var out = '';
+    [[20, 70, 26, 80], [50, 50, 30, 100], [84, 82, 24, 68], [232, 60, 28, 90], [264, 84, 30, 66]].forEach(function (b) {
+      out += rect(b[0], b[1], b[2], b[3], { fill: '#56655e' });
+      for (var k = 0; k < 3; k++) out += rect(b[0] + 5, b[1] + 8 + k * 16, 5, 7, { fill: '#f2c14e' }) + rect(b[0] + b[2] - 10, b[1] + 8 + k * 16, 5, 7, { fill: '#f2c14e' });
+    });
+    out += circ(160, 86, 40, { fill: '#3f9a4f', stroke: CARD, sw: 2 }) + poly([[132, 58], [138, 36], [150, 52]], { fill: '#3f9a4f' }) + poly([[188, 58], [182, 36], [170, 52]], { fill: '#3f9a4f' });
+    out += circ(146, 78, 6, { fill: '#fff' }) + circ(174, 78, 6, { fill: '#fff' }) + circ(146, 78, 2.5, { fill: INK }) + circ(174, 78, 2.5, { fill: INK });
+    out += path('M140 100 l8 8 l8 -8 l8 8 l8 -8 l8 8', { stroke: '#fff', sw: 3 });
+    return svg(320, 150, 'Зелений монстр серед хмарочосів', out);
+  }
+  function kotDice() {
+    var out = '', faces = [['1', 'бали за три'], ['2', 'однакові'], ['3', 'числа']];
+    faces.forEach(function (fc, i) { out += die(14 + i * 40, 14, 32, '#1f2a2e') + txt(30 + i * 40, 37, fc[0], { size: 17, bold: true, fill: '#9be36b' }); });
+    out += txt(70, 64, 'три однакові числа:', { size: 10 }) + txt(70, 77, 'стільки переможних балів', { size: 10 });
+    out += die(150, 14, 32, '#1f2a2e') + poly([[169, 19], [160, 32], [166, 32], [163, 42], [173, 28], [167, 28]], { fill: '#f2c14e' }) + txt(166, 64, 'енергія', { size: 10 }) + txt(166, 77, 'на карти', { size: 10 });
+    out += die(214, 14, 32, '#1f2a2e') + path('M230 40 l-9 -10 a5 5 0 0 1 9 -5 a5 5 0 0 1 9 5 z', { fill: '#e55' }) + txt(230, 64, 'серце', { size: 10 }) + txt(230, 77, '+1 життя', { size: 10 });
+    out += die(278, 14, 32, '#1f2a2e') + line(288, 22, 286, 38, { stroke: '#fff', sw: 2.5 }) + line(294, 20, 294, 38, { stroke: '#fff', sw: 2.5 }) + line(300, 22, 302, 38, { stroke: '#fff', sw: 2.5 }) + txt(294, 64, 'лапа', { size: 10 }) + txt(294, 77, 'удар', { size: 10 });
+    return {
+      svg: svg(340, 88, 'Грані кубика: числа, енергія, серце, лапа', out),
+      caption: 'Шість кубиків, до трьох кидків. Після останнього виконуєш усе, що випало. Лапа б’є тих, хто в Токіо, якщо ти поза містом, і всіх поза містом, якщо ти в Токіо.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
     'catan-cover': catanCover, 'wing-cover': wingCover, 'mars-cover': marsCover,
     'gh-cover': ghCover, 'rl-cover': rlCover, 'st-cover': stCover,
-    'dune-cover': duneCover, 'ah-cover': ahCover, 'pan-cover': panCover, 'lotr-cover': lotrCover, 'kin-cover': kinCover, 'mk-cover': mkCover, 'ek-cover': ekCover, 'arch-cover': archCover
+    'dune-cover': duneCover, 'ah-cover': ahCover, 'pan-cover': panCover, 'lotr-cover': lotrCover, 'kin-cover': kinCover, 'mk-cover': mkCover, 'ek-cover': ekCover, 'arch-cover': archCover,
+    'uno-cover': unoCover, 'duel-cover': duelCover, 'dob-cover': dobCover, 'carc-cover': carcCover, 'love-cover': loveCover, 'nt-cover': ntCover, 'kot-cover': kotCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -1305,7 +1502,9 @@
     'kin-field': kinField, 'kin-card': kinCard, 'kin-attempt': kinAttempt, 'kin-steps': kinSteps,
     'mk-turn': mkTurn, 'mk-fight': mkFight, 'mk-gear': mkGear,
     'ek-turn': ekTurn, 'ek-setup': ekSetup, 'ek-defuse': ekDefuse,
-    'arch-test': archTest, 'arch-flip': archFlip, 'arch-chart': archChart, 'arch-stress': archStress
+    'arch-test': archTest, 'arch-flip': archFlip, 'arch-chart': archChart, 'arch-stress': archStress,
+    'uno-match': unoMatch, 'duel-access': duelAccess, 'duel-wins': duelWins, 'dob-pair': dobPair, 'carc-score': carcScore,
+    'love-turn': loveTurn, 'nt-runs': ntRuns, 'kot-dice': kotDice
   };
 
   SG.hasVisual = function (spec) {
