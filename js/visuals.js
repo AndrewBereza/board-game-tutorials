@@ -2756,6 +2756,136 @@
     };
   }
 
+  /* ---------- Маленький світ ---------- */
+
+  function swCover() {
+    var out = poly([[20, 30], [110, 16], [134, 70], [70, 96], [18, 80]], { fill: '#8fbf4d', stroke: CARD, sw: 2.5 }) + poly([[110, 16], [214, 22], [200, 78], [134, 70]], { fill: '#e0a82e', stroke: CARD, sw: 2.5 }) + poly([[214, 22], [300, 34], [298, 96], [200, 78]], { fill: '#2f7d4a', stroke: CARD, sw: 2.5 });
+    out += poly([[18, 80], [70, 96], [96, 138], [20, 136]], { fill: '#6fa8cf', stroke: CARD, sw: 2.5 }) + poly([[70, 96], [134, 70], [200, 78], [186, 136], [96, 138]], { fill: '#b98a5a', stroke: CARD, sw: 2.5 }) + poly([[200, 78], [298, 96], [300, 136], [186, 136]], { fill: '#9a948a', stroke: CARD, sw: 2.5 });
+    out += poly([[226, 124], [244, 92], [262, 124]], { fill: '#6d7a86', stroke: INK, sw: 1 }) + poly([[238, 104], [244, 92], [250, 104]], { fill: '#fff' });
+    [[58, 50, '#d8412f'], [70, 56, '#d8412f'], [156, 42, '#2463c9'], [168, 48, '#2463c9'], [180, 42, '#2463c9'], [130, 106, '#7a5bb5'], [252, 54, '#e9a400']].forEach(function (q) { out += rect(q[0], q[1], 16, 16, { rx: 3, fill: q[2], stroke: CARD, sw: 1.5 }); });
+    return svg(320, 150, 'Мапа з шести різнокольорових регіонів і жетони рас на них', out);
+  }
+  function swCost() {
+    var out = '', b = [['регіон', '2'], ['гора чи табір', '+1'], ['чужий жетон', '+1']];
+    b.forEach(function (it, i) {
+      var x = 6 + i * 90;
+      out += rect(x, 8, 74, 46, { rx: 8, fill: '#fff', stroke: INK, sw: 1.5 }) + txt(x + 37, 24, it[0], { size: 8.8, opacity: 0.8 }) + txt(x + 37, 45, it[1], { size: 17, bold: true });
+      if (i === 2) out += txt(x + 82, 37, '=', { size: 15, bold: true });
+    });
+    out += rect(276, 8, 58, 46, { rx: 8, fill: GREEN, fo: 0.12, stroke: GREEN, sw: 1.5 }) + txt(305, 24, 'разом', { size: 8.8 }) + txt(305, 45, '4', { size: 17, bold: true, fill: GREEN });
+    out += txt(170, 76, 'гірський регіон з одним ворожим жетоном коштує 4 жетони раси', { size: 10.2, opacity: 0.85 });
+    return {
+      svg: svg(340, 86, 'Ціна завоювання: 2 жетони, плюс 1 за гору, плюс 1 за чужий жетон', out),
+      caption: 'Жетони лишаються в регіоні до перерозподілу. Тому чим більше захопив, тим тонше розмазане військо.'
+    };
+  }
+  function swTurn() {
+    return {
+      svg: options('Два види ходу', [
+        { t: 'Завоювання', s: 'підніми загони,', s2: 'захоплюй регіони' }, { t: 'Занепад', s: 'переверни расу,', s2: 'завоювань немає' }
+      ]),
+      caption: 'В обох випадках наприкінці ходу отримуєш монети. Після занепаду наступного ходу береш нову расу.'
+    };
+  }
+
+  /* ---------- Острів Духів ---------- */
+
+  function siCover() {
+    var out = rect(16, 14, 288, 124, { rx: 10, fill: '#6fa8cf' });
+    out += path('M70 110 q-30 -40 10 -66 q50 -30 110 -10 q60 14 62 52 q-6 36 -70 40 q-70 8 -112 -16 z', { fill: '#3f9a4f', stroke: CARD, sw: 2 });
+    out += poly([[112, 96], [136, 54], [160, 96]], { fill: '#6d7a86' }) + poly([[146, 96], [166, 66], [186, 96]], { fill: '#8d98a3' }) + path('M90 70 q14 -10 30 0', { stroke: '#2f7d4a', sw: 5 }) + path('M196 96 q16 -8 30 4', { stroke: '#2f7d4a', sw: 5 });
+    out += poly([[214, 30], [200, 58], [212, 58], [202, 84], [228, 50], [216, 50], [226, 30]], { fill: '#e2ae00', stroke: INK, sw: 1 });
+    out += rect(84, 92, 8, 8, { fill: '#fff', stroke: INK, sw: 1 }) + rect(96, 96, 8, 8, { fill: '#fff', stroke: INK, sw: 1 }) + circ(222, 104, 5, { fill: '#8a5a3a', stroke: CARD, sw: 1 });
+    return svg(320, 150, 'Зелений острів із горами посеред моря, над ним блискавка', out);
+  }
+  function siRound() {
+    return {
+      svg: ladder('П’ять фаз раунду', [
+        { t: 'Фаза духів', s: 'зростання, енергія, вибір і оплата карток сил' },
+        { t: 'Швидкі сили', s: 'картки та вроджені сили зі швидкою позначкою' },
+        { t: 'Загарбники', s: 'страх, плюндрування, будування, розвідка' },
+        { t: 'Повільні сили', s: 'усе, що лишилося' },
+        { t: 'Фаза змін', s: 'картки у скид, ушкодження й стихії зникають' }
+      ]),
+      caption: 'Швидка сила встигає до загарбників і може зірвати плюндрування. Повільна б’є сильніше, але вже після нього.'
+    };
+  }
+  function siInvaders() {
+    return {
+      svg: flow('Шлях картки загарбників: розвідка, будування, плюндрування', [
+        { t: 'Розвідка', s: 'нові розвідники' }, { t: 'Будування', s: 'селище чи місто' }, { t: 'Плюндрування', s: 'шкода і скверна' }
+      ]),
+      caption: 'Одна й та сама картка ландшафту три раунди поспіль: спершу розвідка, потім будування, потім плюндрування. Ви завжди знаєте, де вдарять далі.'
+    };
+  }
+
+  /* ---------- Стамбул ---------- */
+
+  function ruby(x, y, s) { return poly([[x, y - s], [x + s * 0.8, y - s * 0.3], [x + s * 0.5, y + s * 0.8], [x - s * 0.5, y + s * 0.8], [x - s * 0.8, y - s * 0.3]], { fill: '#c8432f', stroke: INK, sw: 1 }); }
+  function istCover() {
+    var w = '#f4ead2', out = rect(90, 80, 140, 54, { fill: w, stroke: INK, sw: 1.5 }) + path('M108 80 a52 44 0 0 1 104 0 z', { fill: '#6fa8cf', stroke: INK, sw: 1.5 }) + line(160, 36, 160, 22, { sw: 2 }) + circ(160, 20, 3, { fill: '#e2ae00' });
+    [56, 250].forEach(function (x) { out += rect(x, 44, 14, 90, { fill: w, stroke: INK, sw: 1.5 }) + poly([[x - 2, 44], [x + 7, 18], [x + 16, 44]], { fill: '#6fa8cf', stroke: INK, sw: 1.2 }); });
+    out += path('M148 134 v-22 a12 12 0 0 1 24 0 v22 z', { fill: '#1f2a2e' }) + rect(104, 96, 14, 20, { rx: 7, fill: '#1f2a2e' }) + rect(202, 96, 14, 20, { rx: 7, fill: '#1f2a2e' });
+    out += ruby(26, 116, 12) + ruby(292, 118, 10);
+    return svg(320, 150, 'Мечеть із банею та двома мінаретами, обабіч рубіни', out);
+  }
+  function istTurn() {
+    return {
+      svg: ladder('Хід у «Стамбулі»', [
+        { t: 'Переміщення', s: 'стос на 1–2 місця; залиш або забери помічника' },
+        { t: 'Інші купці', s: 'по 2 ліри кожному, хто вже стоїть тут' },
+        { t: 'Дія', s: 'дія місця, на якому зупинився' },
+        { t: 'Зустрічі', s: 'чужі родичі, Губернатор, Контрабандист' }
+      ]),
+      caption: 'Не можеш лишити чи забрати помічника або заплатити купцям: хід закінчується без дії. Біля Фонтана це не діє.'
+    };
+  }
+  function istGrid() {
+    var out = '', g = [[15, 'Велика Мечеть'], [5, 'Поштамт'], [2, 'Склад Тканин'], [14, 'Мала Мечеть'], [4, 'Склад Фруктів'], [12, 'Поліція'], [7, 'Фонтан'], [3, 'Склад Спецій'], [8, 'Чорний ринок'], [6, 'Караван-сарай'], [11, 'Малий Базар'], [9, 'Чайхана'], [13, 'Палац Султана'], [10, 'Великий Базар'], [1, 'Стельмах'], [16, 'Ювелір']];
+    var rub = { 1: 1, 13: 1, 14: 1, 15: 1, 16: 1 };
+    g.forEach(function (c, i) {
+      var x = 4 + (i % 4) * 83.5, y = 4 + Math.floor(i / 4) * 34, r = rub[c[0]], f = c[0] === 7;
+      out += rect(x, y, 80, 30, { rx: 6, fill: r ? RED : (f ? '#2f6fc4' : '#fff'), fo: r || f ? 0.14 : 1, stroke: r ? RED : INK, sw: 1.3 });
+      out += txt(x + 40, y + 13, c[0], { size: 11, bold: true }) + txt(x + 40, y + 25, c[1], { size: 8.6, opacity: 0.85 });
+    });
+    return {
+      svg: svg(340, 142, 'Розкладка «Короткі шляхи»: шістнадцять місць квадратом чотири на чотири', out),
+      caption: 'Червоним позначено місця, де дають рубіни. Синій Фонтан повертає помічників, і стос купця починає гру саме з нього.'
+    };
+  }
+
+  /* ---------- Адріанів Вал ---------- */
+
+  function hwCover() {
+    var st = '#9a948a', out = path('M16 136 q70 -40 144 -22 q80 18 144 -14 v36 z', { fill: '#8fbf4d' });
+    out += rect(30, 78, 260, 34, { fill: st, stroke: INK, sw: 1.2 });
+    for (var i = 0; i < 9; i++) out += rect(34 + i * 29, 68, 16, 10, { fill: st, stroke: INK, sw: 1 });
+    [60, 232].forEach(function (x) { out += rect(x, 48, 34, 64, { fill: '#aaa49a', stroke: INK, sw: 1.2 }) + rect(x - 2, 40, 10, 10, { fill: '#aaa49a', stroke: INK, sw: 1 }) + rect(x + 12, 40, 10, 10, { fill: '#aaa49a', stroke: INK, sw: 1 }) + rect(x + 26, 40, 10, 10, { fill: '#aaa49a', stroke: INK, sw: 1 }) + rect(x + 12, 66, 10, 16, { rx: 5, fill: '#1f2a2e' }); });
+    for (var j = 0; j < 6; j++) out += line(104 + j * 22, 90, 118 + j * 22, 90, { sw: 1, opacity: 0.4 }) + line(96 + j * 22, 100, 110 + j * 22, 100, { sw: 1, opacity: 0.4 });
+    out += line(160, 78, 160, 34, { sw: 2 }) + poly([[160, 34], [186, 42], [160, 50]], { fill: '#c8432f', stroke: INK, sw: 1 });
+    return svg(320, 150, 'Кам’яний вал із двома вежами та червоним прапором', out);
+  }
+  function hwYear() {
+    return {
+      svg: flow('Рік: приготування, дії, атака піктів', [
+        { t: 'Приготування', s: 'карти й дохід' }, { t: 'Дії', s: 'усі одночасно' }, { t: 'Атака піктів', s: 'оборона когорт' }
+      ], 'шість років поспіль'),
+      caption: 'Робітників і ресурси не зберегти: наприкінці року все невитрачене повертається в запас.'
+    };
+  }
+  function hwAttack() {
+    var out = '', c = [['ліва когорта', 2, 3], ['центральна', 1, 1], ['права когорта', 2, 1]];
+    c.forEach(function (it, i) {
+      var x = 6 + i * 112, ok = it[2] >= it[1];
+      out += rect(x, 8, 104, 70, { rx: 9, fill: '#fff', stroke: INK, sw: 1.5 }) + txt(x + 52, 25, it[0], { size: 10.5, bold: true }) + txt(x + 52, 43, 'атак: ' + it[1], { size: 10.5 }) + txt(x + 52, 58, 'комірок: ' + it[2], { size: 10.5 }) + mark(ok, x + 92, 66);
+    });
+    out += txt(170, 96, 'права когорта пропустила одну атаку: 1 ганьба', { size: 10.5, opacity: 0.85 });
+    return {
+      svg: svg(340, 106, 'Три когорти: ліва й центральна відбили атаки, права пропустила одну', out),
+      caption: 'У кожній когорті замальованих комірок має бути не менше, ніж карт атаки проти неї. Зайві комірки в сусідній когорті не допоможуть.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -2768,7 +2898,8 @@
     'sa-cover': saCover, 'ard-cover': ardCover, 'heat-cover': heatCover, 'khora-cover': khoraCover, 'seti-cover': setiCover, 'zc-cover': zcCover,
     'und-cover': undCover, 'es-cover': esCover, 'wc-cover': wcCover, 'or-cover': orCover, 'fin-cover': finCover, 'gah-cover': gahCover,
     'ra-cover': raCover, 'eg-cover': egCover, 'rs-cover': rsCover, 'pal-cover': palCover, 'rc-cover': rcCover, 'orl-cover': orlCover,
-    'iot-cover': iotCover, 'yk-cover': ykCover, 'mz-cover': mzCover, 'kem-cover': kemCover, 'ankh-cover': ankhCover, 'cam-cover': camCover
+    'iot-cover': iotCover, 'yk-cover': ykCover, 'mz-cover': mzCover, 'kem-cover': kemCover, 'ankh-cover': ankhCover, 'cam-cover': camCover,
+    'sw-cover': swCover, 'si-cover': siCover, 'ist-cover': istCover, 'hw-cover': hwCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -2801,7 +2932,9 @@
     'ra-turn': raTurn, 'ra-board': raBoard, 'eg-round': egRound, 'eg-flow': egFlow, 'rs-season': rsSeason, 'rs-war': rsWar,
     'pal-day': palDay, 'pal-card': palCard, 'rc-round': rcRound, 'rc-pawns': rcPawns, 'orl-cycle': orlCycle, 'orl-places': orlPlaces,
     'iot-turn': iotTurn, 'iot-load': iotLoad, 'yk-turn': ykTurn, 'yk-power': ykPower, 'mz-round': mzRound, 'mz-kill': mzKill,
-    'kem-board': kemBoard, 'kem-battle': kemBattle, 'ankh-turn': ankhTurn, 'ankh-battle': ankhBattle, 'cam-turn': camTurn, 'cam-shoot': camShoot
+    'kem-board': kemBoard, 'kem-battle': kemBattle, 'ankh-turn': ankhTurn, 'ankh-battle': ankhBattle, 'cam-turn': camTurn, 'cam-shoot': camShoot,
+    'sw-cost': swCost, 'sw-turn': swTurn, 'si-round': siRound, 'si-invaders': siInvaders, 'ist-turn': istTurn, 'ist-grid': istGrid,
+    'hw-year': hwYear, 'hw-attack': hwAttack
   };
 
   SG.hasVisual = function (spec) {
