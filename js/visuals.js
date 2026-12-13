@@ -4388,6 +4388,102 @@
     };
   }
 
+  /* ---------- Дюна: Гра про Війну та Дипломатію ---------- */
+  function dcdCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#e3b96a' }) + circ(160, 75, 62, { fill: '#d99a3f', stroke: INK, sw: 1.4 });
+    for (var i = 0; i < 9; i++) { var a = i * Math.PI / 9 * 2; out += line(160, 75, 160 + 62 * Math.cos(a), 75 + 62 * Math.sin(a), { stroke: INK, sw: 1, opacity: 0.35 }); }
+    out += circ(160, 75, 16, { fill: '#fff', stroke: INK, sw: 1.2 });
+    out += path('M160 75 L' + (160 + 62 * Math.cos(-0.35)) + ' ' + (75 + 62 * Math.sin(-0.35)) + ' A62 62 0 0 1 ' + (160 + 62 * Math.cos(0.35)) + ' ' + (75 + 62 * Math.sin(0.35)) + ' z', { fill: '#8a8f98', fo: 0.7 });
+    [[124, 48], [196, 112], [130, 110], [182, 40]].forEach(function (s) { out += rect(s[0] - 7, s[1] - 7, 14, 14, { rx: 2, fill: '#6b4a2f', stroke: '#fff', sw: 1.2 }); });
+    [[104, 80], [150, 116], [176, 58]].forEach(function (s) { out += circ(s[0], s[1], 4, { fill: '#e2702a', stroke: '#fff', sw: 1 }) + circ(s[0] + 7, s[1] + 3, 4, { fill: '#e2702a', stroke: '#fff', sw: 1 }); });
+    out += pawn(126, 62, '#2f7d4a', 0.6) + pawn(200, 126, '#1f2a2e', 0.6) + pawn(134, 124, '#e2ae00', 0.6);
+    out += path('M30 118 q10 -34 28 -10 q8 12 20 2', { stroke: '#8a5a3a', sw: 8 }) + circ(30, 118, 6, { fill: '#5a3a22' });
+    return svg(320, 150, 'Кругла мапа Арракіса із секторами, бурею, твердинями, прянощами й піщаним хробаком', out);
+  }
+  function dcdRound() {
+    return {
+      svg: ladder('Сім фаз ходу на Арракісі', [
+        { t: 'Буря', s: 'проти годинникової; нищить піски' },
+        { t: 'Вибух прянощів', s: 'два регіони; хробак із 2-го ходу' },
+        { t: 'Отримання карток', s: 'битви до 4; ринку по 2 прянощі' },
+        { t: 'Відродження', s: '2 війська безплатно' },
+        { t: 'Доставка й переміщення', s: 'один регіон; одна група до 3' },
+        { t: 'Битва', s: 'де зійшлися дві сторони' },
+        { t: 'Збір прянощів', s: 'до 2 на військо у своєму секторі' }
+      ], 'п’ять ходів'),
+      caption: 'Окремих ходів гравців немає: кожну фазу всі проходять від першого гравця проти годинникової стрілки.'
+    };
+  }
+  function dcdBattle() {
+    return {
+      svg: flow('План на битву', [{ t: 'Коліщатко', s: '0…твої війська' }, { t: 'Командир', s: '+ його сила' }, { t: 'Картки', s: 'зброя, захист' }], 'більша сила перемагає; нічия за ініціативою'),
+      caption: 'Виставлені на коліщатку війська гинуть і в переможця. Зброя без потрібного захисту вбиває командира, і його сила не рахується.'
+    };
+  }
+
+  /* ---------- Ґудзики та комахи ---------- */
+  function gbbCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#6a5a3a' });
+    [[60, 40], [104, 40], [148, 40], [82, 78], [126, 78], [170, 78], [60, 116], [104, 116], [148, 116]].forEach(function (c, i) { out += hex(c[0], c[1], 24, { fill: i % 3 ? '#b9a38a' : '#cdbb9a', stroke: INK, sw: 1.2 }); });
+    out += circ(104, 40, 12, { fill: '#2463c9', stroke: '#fff', sw: 1.5 }) + circ(100, 37, 2, { fill: '#fff' }) + circ(108, 37, 2, { fill: '#fff' }) + circ(100, 44, 2, { fill: '#fff' }) + circ(108, 44, 2, { fill: '#fff' });
+    function bug(x, y) { return ell(x, y, 10, 7, { fill: '#3a2a22', stroke: '#fff', sw: 1 }) + line(x - 8, y - 5, x - 13, y - 11, { stroke: '#3a2a22', sw: 1.5 }) + line(x + 8, y - 5, x + 13, y - 11, { stroke: '#3a2a22', sw: 1.5 }) + line(x - 9, y + 4, x - 14, y + 9, { stroke: '#3a2a22', sw: 1.5 }) + line(x + 9, y + 4, x + 14, y + 9, { stroke: '#3a2a22', sw: 1.5 }); }
+    out += bug(126, 80) + bug(148, 118);
+    out += rect(214, 24, 40, 56, { rx: 4, fill: '#fbf8f0', stroke: INK, sw: 1.2 }) + txt(234, 44, 'А', { size: 14, bold: true }) + line(218, 52, 250, 52, { stroke: INK, sw: 1 }) + rect(262, 40, 40, 56, { rx: 4, fill: '#e8dcc0', stroke: INK, sw: 1.2 }) + txt(282, 60, 'В', { size: 14, bold: true }) + line(266, 68, 298, 68, { stroke: INK, sw: 1 });
+    out += rect(226, 104, 26, 26, { rx: 5, fill: '#fff', stroke: INK, sw: 1.4 }) + txt(239, 122, '+', { size: 16, bold: true });
+    return svg(320, 150, 'Крихітна мапа із шестикутників, герой-ґудзик проти двох комах, поруч двосторонні карти й кістка', out);
+  }
+  function gbbRound() {
+    return {
+      svg: ladder('Раунд у «Ґудзиках та комахах»', [
+        { t: 'Вибір карт', s: '2 карти; одна з них дає ініціативу' },
+        { t: 'Кістка монстрів', s: 'стовпець із їхньою ініціативою й діями' },
+        { t: 'Ходи', s: 'від найменшої ініціативи' },
+        { t: 'Кінець раунду', s: 'за бажанням перепочинок' }
+      ], 'новий раунд'),
+      caption: 'У свій хід граєш верхню здібність однієї карти й нижню другої, у будь-якому порядку.'
+    };
+  }
+  function gbbCards() {
+    return {
+      svg: flow('Життя карти здібностей', [{ t: 'Рука: «А»', s: 'зіграй' }, { t: 'Рука: «В»', s: 'ще раз' }, { t: 'Скид', s: 'чекає' }, { t: 'Стос утрат', s: 'назавжди' }], 'відпочинок: скид у руку, одна карта у стос утрат'),
+      caption: 'Чотири карти це вісім розіграшів до першого відпочинку. Кожен відпочинок робить руку на одну карту меншою.'
+    };
+  }
+
+  /* ---------- Острів Динозаврів ---------- */
+  function diCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#2a1f4a' }) + path('M0 150 V96 q60 -40 130 -10 q70 -34 190 6 V150 z', { fill: '#3f9a8a' });
+    out += path('M96 112 q-4 -34 22 -40 q4 -22 26 -22 q22 0 24 16 q10 2 8 12 l-24 2 q-6 14 -2 32 h-12 l-2 -18 q-10 8 -12 18 h-12 q0 -14 6 -26 q-14 6 -14 26 z', { fill: '#ff5fa2', stroke: '#fff', sw: 1.4 }) + circ(152, 62, 3, { fill: '#fff' });
+    out += rect(204, 70, 86, 56, { rx: 4, stroke: '#ffe07a', sw: 2, dash: '6 4' }) + ell(232, 104, 16, 9, { fill: '#7fd0e8' }) + circ(250, 96, 6, { fill: '#7fd0e8' }) + line(224, 110, 224, 120, { stroke: '#7fd0e8', sw: 3 }) + line(240, 110, 240, 120, { stroke: '#7fd0e8', sw: 3 });
+    out += pawn(30, 140, '#fff', 0.6) + pawn(48, 140, '#fff', 0.6) + pawn(66, 140, '#ffe07a', 0.6);
+    out += rect(22, 18, 16, 16, { rx: 3, fill: '#7fd0e8', stroke: '#fff', sw: 1 }) + rect(42, 18, 16, 16, { rx: 3, fill: '#b79adf', stroke: '#fff', sw: 1 }) + rect(62, 18, 16, 16, { rx: 3, fill: '#8fbf4d', stroke: '#fff', sw: 1 });
+    return svg(320, 150, 'Яскравий динозавр на острові, загін із травоїдним, відвідувачі біля входу й кубики ДНК', out);
+  }
+  function diRound() {
+    return {
+      svg: ladder('П’ять фаз раунду', [
+        { t: 'Дослідження', s: 'науковці: ДНК, морозилка, геноми' },
+        { t: 'Ринок', s: 'по дві дії: фахівці, споруди, ДНК' },
+        { t: 'Працівники', s: 'одночасно: вирощуємо динозаврів' },
+        { t: 'Парк', s: 'відвідувачі, загроза проти безпеки' },
+        { t: 'Прибирання', s: 'порядок ходів, свіжий ринок' }
+      ], 'новий раунд'),
+      caption: 'Гра триває, доки невиконаною не лишиться одна карта цілі; той раунд дограють до кінця.'
+    };
+  }
+  function diPark() {
+    return {
+      svg: ladder('Фаза парку', [
+        { t: 'Наплив відвідувачів', s: 'з мішечка: стільки, яка популярність' },
+        { t: 'Гроші', s: '1 $ за гостя, за розбишаку нічого' },
+        { t: 'Черги', s: 'розбишаки перші; 1 місце на динозавра' },
+        { t: 'Динозаври на волі', s: 'загроза + кубик проти безпеки' },
+        { t: 'Переможні очки', s: '+1 за вцілілого гостя, −1 за з’їденого' }
+      ]),
+      caption: 'Травоїдний додає 1 до загрози, хижак 2. Підвищуйте безпеку раніше, ніж вирощуєте.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -4410,7 +4506,8 @@
     'loop-cover': loopCover, 'civ-cover': civCover, 'gol-cover': golCover, 'pld-cover': pldCover, 'ti-cover': tiCover,
     'dw-cover': dwCover, 'san-cover': sanCover, 'uc-cover': ucCover, 'wd-cover': wdCover, 'pr-cover': prCover, 'un-cover': unCover, 'gf-cover': gfCover,
     'rr-cover': rrCover, 'bk-cover': bkCover, 'dom-cover': domCover, 'gaia-cover': gaiaCover, 'oros-cover': orosCover, 'mnd-cover': mndCover, 'pu-cover': puCover,
-    'vale-cover': valeCover, 'lus-cover': lusCover, 'pag-cover': pagCover, 'amy-cover': amyCover, 'wrc-cover': wrcCover, 'tw-cover': twCover
+    'vale-cover': valeCover, 'lus-cover': lusCover, 'pag-cover': pagCover, 'amy-cover': amyCover, 'wrc-cover': wrcCover, 'tw-cover': twCover,
+    'dcd-cover': dcdCover, 'gbb-cover': gbbCover, 'di-cover': diCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -4462,7 +4559,8 @@
     'rr-register': rrRegister, 'rr-cards': rrCards, 'bk-round': bkRound, 'bk-fief': bkFief, 'dom-turn': domTurn, 'dom-cycle': domCycle, 'gaia-power': gaiaPower, 'gaia-up': gaiaUp,
     'oros-collide': orosCollide, 'oros-actions': orosActions, 'mnd-turn': mndTurn, 'mnd-slot': mndSlot, 'pu-round': puRound, 'pu-tracks': puTracks,
     'vale-round': valeRound, 'vale-sell': valeSell, 'lus-legion': lusLegion, 'lus-turn': lusTurn, 'pag-ladders': pagLadders, 'pag-turn': pagTurn,
-    'amy-turn': amyTurn, 'amy-place': amyPlace, 'wrc-round': wrcRound, 'wrc-battle': wrcBattle, 'tw-turn': twTurn, 'tw-village': twVillage
+    'amy-turn': amyTurn, 'amy-place': amyPlace, 'wrc-round': wrcRound, 'wrc-battle': wrcBattle, 'tw-turn': twTurn, 'tw-village': twVillage,
+    'dcd-round': dcdRound, 'dcd-battle': dcdBattle, 'gbb-round': gbbRound, 'gbb-cards': gbbCards, 'di-round': diRound, 'di-park': diPark
   };
 
   SG.hasVisual = function (spec) {
