@@ -3,6 +3,7 @@ SG.register({
   title: 'S.T.A.L.K.E.R. Настільна гра',
   original: 'S.T.A.L.K.E.R. The Board Game',
   players: [1, 4],
+  guideNote: 'У книзі правил цього видання ПДА названо «планшет (КПК)», жетон уваги це «жетон загрози», а плитки це «тайли».',
   defaultPlayers: 2,
   time: '2–3 години на завдання',
   age: '14+',
