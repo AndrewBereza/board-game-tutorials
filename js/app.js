@@ -153,6 +153,10 @@
 
   /* ---------- сторінка: головна ---------- */
 
+  // на головній ігри йдуть за алфавітом: цифри, латинка, потім українська абетка
+  function byTitle(games) {
+    return games.slice().sort(function (a, b) { return a.title.localeCompare(b.title, 'uk'); });
+  }
   function gameBox(game) {
     var steps = stepsBeforeFirstTurn(game);
     return '<a class="box" href="#' + game.id + '" data-name="' + esc((game.title + ' ' + game.original).toLowerCase()) + '" style="--tint:' + esc(game.tint) + '">' +
@@ -215,7 +219,7 @@
         '<h2>Яка гра лежить перед вами?</h2>' +
         '<label class="search" for="game-search"><span class="search-label">Пошук серед ' + SG.games.length + ' ' + plural(SG.games.length, 'гри', 'ігор', 'ігор') + '</span>' +
         '<input id="game-search" type="search" autocomplete="off" placeholder="Назва українською або англійською" value="' + esc(searchQuery) + '"></label>' +
-        '<div class="boxes">' + SG.games.map(gameBox).join('') + '</div>' +
+        '<div class="boxes">' + byTitle(SG.games).map(gameBox).join('') + '</div>' +
         '<p class="search-empty" hidden>Такої гри тут поки немає. <a href="' + esc(ASK_HREF) + '">Попросити додати</a></p>' +
       '</section>' +
       '<section class="section">' +

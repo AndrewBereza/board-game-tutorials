@@ -4222,6 +4222,172 @@
     };
   }
 
+  /* ---------- Долина Вічності ---------- */
+  function valeCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#2a2140' }) + path('M0 150 L60 70 L110 120 L170 50 L230 118 L280 80 L320 130 V150 z', { fill: '#3d3160' });
+    out += path('M170 50 q-30 -34 -60 -6 q24 -6 34 12 q-26 0 -30 22 q20 -14 40 -4 z', { fill: '#7a4aa0', stroke: '#e8dcc0', sw: 1.2 }) + circ(150, 44, 2.5, { fill: '#ffe07a' });
+    [['#c8432f', 60, 122], ['#c8432f', 82, 128], ['#3f86b8', 240, 124], ['#7a4aa0', 268, 128]].forEach(function (s) { out += poly([[s[1], s[2] - 11], [s[1] + 9, s[2]], [s[1], s[2] + 11], [s[1] - 9, s[2]]], { fill: s[0], stroke: '#fff', sw: 1.2 }); });
+    ['#c8432f', '#3f86b8', '#8a5a3a', '#cfcfd6', '#7a4aa0'].forEach(function (c, i) { out += rect(96 + i * 27, 100, 22, 32, { rx: 3, fill: '#fbf8f0', stroke: INK, sw: 1 }) + rect(99 + i * 27, 103, 16, 8, { rx: 1, fill: c }); });
+    [[30, 24], [290, 20], [250, 44], [60, 40]].forEach(function (s) { out += circ(s[0], s[1], 1.5, { fill: '#fff' }); });
+    return svg(320, 150, 'Нічна долина з драконом над горами, п’ять карток стихій і чарівні камінці трьох кольорів', out);
+  }
+  function valeRound() {
+    return {
+      svg: ladder('Раунд у «Долині Вічності»', [
+        { t: 'Полювання', s: 'по два маркери на відкриті картки' },
+        { t: 'Дії', s: 'продати, приручити, викликати' },
+        { t: 'Застосування', s: 'активні ефекти, раз кожен' },
+        { t: 'Кінець раунду', s: '60 очок? інакше перший гравець ліворуч' }
+      ], 'до 10 раундів'),
+      caption: 'Маркери кладуть «змійкою»: від першого гравця по колу, а потім у зворотному порядку.'
+    };
+  }
+  function valeSell() {
+    return {
+      svg: tableRows([['Вогонь', '3 червоні камінці (1 + 1 + 1)'], ['Земля', '4 червоні камінці'], ['Вода', '1 блакитний (3)'], ['Вітер', '1 червоний і 1 блакитний (1 + 3)'], ['Дракон', '1 пурпуровий (6)']], 0, 'Що дає продаж картки за її стихією'),
+      caption: 'У тебе не більше чотирьох камінців, тож чотири червоні від Землі заб’ють увесь запас. Решти не дають.'
+    };
+  }
+
+  /* ---------- Лузітанія XXI ---------- */
+  function lusCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#e8dcc0' });
+    for (var i = 0; i < 9; i++) { var x = 14 + i * 33, g = i === 0 || i === 8; out += rect(x, 46, 28, 44, { rx: 4, fill: g ? '#cfcabc' : '#9a3a2f', stroke: INK, sw: 1.2 }) + txt(x + 14, 73, ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', '8'][i], { size: 11, bold: true, fill: g ? '#1f2a2e' : '#fff' }); }
+    out += path('M140 16 h40 v10 q0 12 -20 16 q-20 -4 -20 -16 z', { fill: '#e2ae00', stroke: INK, sw: 1.3 }) + line(160, 16, 160, 40, { stroke: INK, sw: 1 });
+    out += rect(50, 98, 26, 14, { rx: 3, fill: '#8a8f98', stroke: INK, sw: 1 }) + rect(116, 98, 26, 14, { rx: 3, fill: '#8a8f98', stroke: INK, sw: 1 }) + rect(182, 98, 26, 14, { rx: 3, fill: '#8a8f98', stroke: INK, sw: 1 });
+    out += txt(160, 136, '21', { size: 18, bold: true, fill: '#9a3a2f' });
+    return svg(320, 150, 'Ряд із дев’яти комірок легіону від 0 до 8, під воїнами лежить спорядження', out);
+  }
+  function lusLegion() {
+    return {
+      svg: tableRows([['Комірки 0 і 8', 'гості й карти Марса, разом до двох'], ['Комірки I–V', 'легіонери одного кольору'], ['Комірки I–VI', 'найманці-варвари, до двох'], ['Комірка VI', 'кухарка'], ['Комірка VII', 'балістарій'], ['Під воїном', 'спорядження з його символом']], 0, 'Хто стає в які комірки легіону'),
+      caption: 'Двох карт з однаковим числом у легіоні не буває, а найнятий воїн лишається до кінця гри.'
+    };
+  }
+  function lusTurn() {
+    return {
+      svg: options('Одна обов’язкова дія на хід', [{ t: 'Обмін', s: 'карта з табору', s2: 'за карту з руки' }, { t: 'Наймання', s: 'воїн, річ чи гість', s2: 'і карта з колоди' }, { t: 'Звільнення', s: 'карта долілиць', s2: '−½ ПО, +1 карта' }]),
+      caption: 'До чи після неї можна раз зіграти гостя або карту бога Марса. Хід завжди закінчуєш із трьома картами.'
+    };
+  }
+
+  /* ---------- Поганин: Доля Роаноку ---------- */
+  function pagCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#2f3a2f' }) + circ(256, 34, 20, { fill: '#e8dcc0' }) + circ(264, 30, 18, { fill: '#2f3a2f' });
+    for (var i = 0; i < 9; i++) { var x = 46 + (i % 3) * 80 + (Math.floor(i / 3) % 2) * 6, y = 44 + Math.floor(i / 3) * 34, c = ['#3f86b8', '#c8432f', '#3f9a4f'][i % 3]; out += rect(x, y, 56, 26, { rx: 4, fill: '#e8dcc0', stroke: INK, sw: 1.2 }) + rect(x, y, 8, 26, { rx: 3, fill: c }) + circ(x + 24, y + 10, 5, { fill: '#5a4a3a' }) + path('M' + (x + 15) + ' ' + (y + 24) + ' q9 -12 18 0 z', { fill: '#5a4a3a' }); }
+    out += circ(140, 80, 5, { fill: '#7a4aa0', stroke: '#fff', sw: 1 }) + circ(152, 84, 5, { fill: '#7a4aa0', stroke: '#fff', sw: 1 }) + rect(210, 44, 9, 9, { fill: '#e2ae00', stroke: '#fff', sw: 1 }) + rect(222, 44, 9, 9, { fill: '#e2ae00', stroke: '#fff', sw: 1 });
+    out += path('M18 136 l10 -40 l10 40 z', { fill: '#15121a' }) + ell(28, 98, 16, 4, { fill: '#15121a' });
+    return svg(320, 150, 'Дев’ять карток поселян трьох кольорів під нічним небом, на деяких лежать фішки таємниць і зачіпок', out);
+  }
+  function pagLadders() {
+    return {
+      svg: tableRows([['Відьма: таємниці', 'кладе на поселян через зв’язки'], ['3 таємниці', '1 послуга на цьому поселянині'], ['Послуги на справдешній відьмі', 'обряд і перемога'], ['Відьмолов: зачіпки', 'кладе на поселян через зв’язки'], ['3 зачіпки на поселянині', '1 доказ; зачіпки лишаються'], ['Докази', 'зняти підозри з невинного'], ['3 зачіпки', 'можна вбити поселянина']], 0, 'Дві драбини: Відьми й Відьмолова'),
+      caption: 'Обидва ходять одними й тими самими поселянами, тож кожен візит ще й блокує суперника.'
+    };
+  }
+  function pagTurn() {
+    return {
+      svg: ladder('Хід у «Поганині»', [
+        { t: 'Підготовка', s: 'жетони дій назад, ефекти, рука до 7' },
+        { t: 'Перша дія', s: 'жетон на поселянина чи поле планшета' },
+        { t: 'Друга дія', s: 'поселянин із жетоном зайнятий' },
+        { t: 'Третя дія', s: 'у Відьми це може бути прислужник' }
+      ], 'хід суперника'),
+      caption: 'Відьмолов у фазі підготовки ще й платить утримання своїх союзників.'
+    };
+  }
+
+  /* ---------- Амигдала ---------- */
+  function amyCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#241a3a' }), cols = ['#3f86b8', '#3f9a8a', '#e2702a', '#e2ae00', '#3f9a4f', '#c8432f', '#7a4aa0'];
+    for (var i = 0; i < 6; i++) { var a = -Math.PI / 2 + i * Math.PI / 3, x = 160 + 74 * Math.cos(a), y = 75 + 46 * Math.sin(a); out += ell(x, y, 34, 22, { fill: cols[i < 3 ? i : i + 1], fo: 0.85, stroke: '#fff', sw: 1 }); }
+    out += ell(160, 75, 30, 20, { fill: cols[3], stroke: '#fff', sw: 1.2 });
+    for (var j = 0; j < 6; j++) { var b = -Math.PI / 3 + j * Math.PI / 3, lx = 160 + 44 * Math.cos(b), ly = 75 + 27 * Math.sin(b); out += circ(lx, ly, 6, { fill: '#f4c4d8', stroke: '#fff', sw: 1 }); }
+    out += hex(160, 30, 8, { fill: '#fff', stroke: INK, sw: 1 }) + hex(174, 38, 8, { fill: '#fff', stroke: INK, sw: 1 }) + hex(232, 84, 8, { fill: '#fff', stroke: INK, sw: 1 }) + hex(92, 96, 8, { fill: '#fff', stroke: INK, sw: 1 });
+    out += pawn(182, 62, '#fff', 0.55);
+    return svg(320, 150, 'Поле із семи кольорових зон емоцій, між ними квітки лотоса, на зонах лежать шестикутні жетони', out);
+  }
+  function amyTurn() {
+    return {
+      svg: options('Одна дія на хід', [{ t: 'Ресурси', s: '1–2 жетони', s2: 'з лотоса' }, { t: 'Жетон емоції', s: 'з планшета', s2: 'на поле: ПБ' }, { t: 'Претендент', s: 'жетон у зону', s2: 'для очок зони' }]),
+      caption: 'Безкоштовний обмін можна робити будь-коли у свій хід. Наприкінці ходу в банку пам’яті не більше 10 предметів.'
+    };
+  }
+  function amyPlace() {
+    return {
+      svg: ladder('Розмістити жетон емоції', [
+        { t: 'Розблокувати', s: 'хмара думок на жетон; сплати ресурси' },
+        { t: 'Розмістити', s: 'біля джерела або свого такого символу' },
+        { t: 'Отримати ПБ', s: 'по 1 за кожен такий символ у мережі' },
+        { t: 'Перевірити бонуси', s: 'навколо бонусної локації порожньо' }
+      ]),
+      caption: 'Хмара думок безплатно ходить на сусідній жетон планшета, а стрибок будь-куди коштує 2 монети.'
+    };
+  }
+
+  /* ---------- Війна Персня: Карткова гра ---------- */
+  function wrcCover() {
+    var out = rect(0, 0, 160, 150, { fill: '#3a5a3a' }) + rect(160, 0, 160, 150, { fill: '#3a2222' });
+    out += circ(160, 70, 26, { stroke: '#e2ae00', sw: 6 }) + circ(160, 70, 26, { stroke: '#fff', sw: 1, so: 0.5 });
+    function card(x, y, c) { return rect(x, y, 40, 56, { rx: 4, fill: '#fbf8f0', stroke: INK, sw: 1.2 }) + rect(x + 4, y + 4, 32, 22, { rx: 2, fill: c }); }
+    out += card(26, 26, '#8fbf4d') + card(74, 60, '#cfcfd6') + card(206, 60, '#5c6470') + card(254, 26, '#c8432f');
+    out += path('M40 72 l6 -8 l6 8 v4 h-12 z', { fill: INK }) + circ(94, 104, 5, { stroke: INK, sw: 2 }) + circ(226, 104, 5, { fill: INK }) + path('M268 68 l12 12 m0 -12 l-12 12', { stroke: INK, sw: 2 });
+    return svg(320, 150, 'Золотий перстень між двома таборами карт: Вільні Народи ліворуч, Тінь праворуч', out);
+  }
+  function wrcRound() {
+    return {
+      svg: ladder('Раунд у «Війні Персня»', [
+        { t: 'Локації', s: 'нове поле битви й наступний шлях' },
+        { t: 'Дії', s: 'по одній, доки всі не спасують' },
+        { t: 'Бої', s: 'на кожному полі битви й на шляху' },
+        { t: 'Переможець', s: 'перевага в 10 очок: кінець' },
+        { t: 'Узяття карт', s: 'Вільні Народи 3, Тінь 4' }
+      ], 'наступний шлях'),
+      caption: 'Щоб зіграти карту, треба скинути іншу з руки, тож п’ять карт у руці це два-три ходи.'
+    };
+  }
+  function wrcBattle() {
+    return {
+      svg: ladder('Як минає бій', [
+        { t: 'Символи нападу', s: 'порахуйте в усіх нападників' },
+        { t: 'Оборона локації', s: 'гасить стільки символів, скільки має' },
+        { t: 'Оборонці', s: 'знищують карти, щоб погасити решту' },
+        { t: 'Прибирання', s: 'нападників знищити, уцілілих скинути' },
+        { t: 'Переможець', s: 'оборона, лише якщо погашено все' }
+      ]),
+      caption: 'На шляху Тінь завжди нападає. Не погашені там символи стають жетонами споганення, по очку кожен.'
+    };
+  }
+
+  /* ---------- Племена вітру ---------- */
+  function twCover() {
+    var out = rect(0, 0, 320, 150, { fill: '#cfe8e0' }) + rect(60, 18, 200, 116, { rx: 8, fill: '#b9a38a', stroke: INK, sw: 1.3 });
+    var g = [1, 1, 0, 2, 1, 3, 1, 0, 0, 1, 1, 2];
+    g.forEach(function (c, i) {
+      var x = 70 + (i % 4) * 46, y = 26 + Math.floor(i / 4) * 34;
+      out += rect(x, y, 42, 30, { rx: 4, fill: ['#9a8a72', '#2f7d4a', '#3f9d8a', '#e8dcc0'][c], stroke: INK, sw: 1 });
+      if (c === 0) out += circ(x + 14, y + 15, 5, { fill: '#5a3a5a' }) + circ(x + 28, y + 15, 5, { fill: '#5a3a5a' });
+      if (c === 1) out += poly([[x + 12, y + 24], [x + 21, y + 6], [x + 30, y + 24]], { fill: '#1f5a34' });
+      if (c === 2) out += house(x + 13, y + 6, '#e9a400', INK);
+      if (c === 3) out += rect(x + 17, y + 6, 8, 18, { fill: '#fff', stroke: INK, sw: 1 }) + poly([[x + 14, y + 6], [x + 21, y - 1], [x + 28, y + 6]], { fill: '#2463c9', stroke: INK, sw: 1 });
+    });
+    out += pawn(118, 52, '#fff', 0.55) + pawn(256, 84, '#fff', 0.55);
+    out += path('M10 40 q18 -10 34 0 M14 62 q14 -8 28 0 M276 108 q16 -9 32 0', { stroke: '#2f9d8a', sw: 2.5 });
+    return svg(320, 150, 'Планшет із дванадцяти комірок: ліси, забруднення, селища, храм і вершники вітру', out);
+  }
+  function twTurn() {
+    return {
+      svg: options('Одна дія, потім добери до 5 карт', [{ t: 'Карта стихії', s: 'вимога,', s2: 'потім ефект' }, { t: 'Храм', s: 'скинь 3 карти,', s2: 'постав маркер' }, { t: 'Селище', s: 'переверни ліс', s2: 'з вершниками' }]),
+      caption: 'Вимога карти рахує карти в твоїй руці та в руках сусідів ліворуч і праворуч.'
+    };
+  }
+  function twVillage() {
+    return {
+      svg: flow('Від бруду до селища', [{ t: 'Очисти', s: 'комірку' }, { t: 'Ліс', s: 'за воду' }, { t: 'Вершники', s: 'на плитку' }, { t: 'Селище', s: 'окрема дія' }]),
+      caption: 'Нове селище забруднює вільні сусідні комірки, якщо на плитці немає вітряної турбіни.'
+    };
+  }
+
   /* ---------- реєстр ---------- */
 
   var COVERS = {
@@ -4243,7 +4409,8 @@
     'set-cover': setCover,
     'loop-cover': loopCover, 'civ-cover': civCover, 'gol-cover': golCover, 'pld-cover': pldCover, 'ti-cover': tiCover,
     'dw-cover': dwCover, 'san-cover': sanCover, 'uc-cover': ucCover, 'wd-cover': wdCover, 'pr-cover': prCover, 'un-cover': unCover, 'gf-cover': gfCover,
-    'rr-cover': rrCover, 'bk-cover': bkCover, 'dom-cover': domCover, 'gaia-cover': gaiaCover, 'oros-cover': orosCover, 'mnd-cover': mndCover, 'pu-cover': puCover
+    'rr-cover': rrCover, 'bk-cover': bkCover, 'dom-cover': domCover, 'gaia-cover': gaiaCover, 'oros-cover': orosCover, 'mnd-cover': mndCover, 'pu-cover': puCover,
+    'vale-cover': valeCover, 'lus-cover': lusCover, 'pag-cover': pagCover, 'amy-cover': amyCover, 'wrc-cover': wrcCover, 'tw-cover': twCover
   };
   var VISUALS = {
     'catan-spot': catanSpot, 'catan-distance': catanDistance, 'catan-dots': catanDots,
@@ -4293,7 +4460,9 @@
     'dw-round': dwRound, 'dw-hurt': dwHurt, 'san-turn': sanTurn, 'san-row': sanRow, 'uc-turn': ucTurn, 'uc-prod': ucProd, 'wd-round': wdRound, 'wd-danger': wdDanger,
     'pr-round': prRound, 'pr-chain': prChain, 'un-fight': unFight, 'un-cost': unCost, 'gf-round': gfRound, 'gf-tile': gfTile,
     'rr-register': rrRegister, 'rr-cards': rrCards, 'bk-round': bkRound, 'bk-fief': bkFief, 'dom-turn': domTurn, 'dom-cycle': domCycle, 'gaia-power': gaiaPower, 'gaia-up': gaiaUp,
-    'oros-collide': orosCollide, 'oros-actions': orosActions, 'mnd-turn': mndTurn, 'mnd-slot': mndSlot, 'pu-round': puRound, 'pu-tracks': puTracks
+    'oros-collide': orosCollide, 'oros-actions': orosActions, 'mnd-turn': mndTurn, 'mnd-slot': mndSlot, 'pu-round': puRound, 'pu-tracks': puTracks,
+    'vale-round': valeRound, 'vale-sell': valeSell, 'lus-legion': lusLegion, 'lus-turn': lusTurn, 'pag-ladders': pagLadders, 'pag-turn': pagTurn,
+    'amy-turn': amyTurn, 'amy-place': amyPlace, 'wrc-round': wrcRound, 'wrc-battle': wrcBattle, 'tw-turn': twTurn, 'tw-village': twVillage
   };
 
   SG.hasVisual = function (spec) {
