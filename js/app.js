@@ -216,7 +216,7 @@
         '<label class="search" for="game-search"><span class="search-label">Пошук серед ' + SG.games.length + ' ' + plural(SG.games.length, 'гри', 'ігор', 'ігор') + '</span>' +
         '<input id="game-search" type="search" autocomplete="off" placeholder="Назва українською або англійською" value="' + esc(searchQuery) + '"></label>' +
         '<div class="boxes">' + SG.games.map(gameBox).join('') + '</div>' +
-        '<p class="search-empty" hidden>Такої гри тут поки немає.</p>' +
+        '<p class="search-empty" hidden>Такої гри тут поки немає. <a href="' + esc(ASK_HREF) + '">Попросити додати</a></p>' +
       '</section>' +
       '<section class="section">' +
         '<h2>Як це працює</h2>' +
@@ -231,8 +231,16 @@
     applySearch();
   }
 
+  // лист із проханням додати гру: відкриває поштову програму з готовою темою
+  var ASK_HREF = 'mailto:andrew1.bereza@gmail.com' +
+    '?subject=' + encodeURIComponent('Додайте гру на «Сідай і грай»') +
+    '&body=' + encodeURIComponent('Яку гру додати:\n\nЧому саме її (за бажанням):\n');
+
   function footer() {
-    return '<footer class="foot">Неофіційний посібник від гравців для гравців. Назви ігор належать їхнім видавцям, правила переказано своїми словами. У спірній ситуації останнє слово за книгою правил із коробки.</footer>';
+    return '<footer class="foot">' +
+      '<p class="foot-ask">Не знайшли своєї гри? <a href="' + esc(ASK_HREF) + '">Напишіть, яку додати</a></p>' +
+      '<p>Неофіційний посібник від гравців для гравців. Назви ігор належать їхнім видавцям, правила переказано своїми словами. У спірній ситуації останнє слово за книгою правил із коробки.</p>' +
+      '</footer>';
   }
 
   /* ---------- сторінка: гра ---------- */
